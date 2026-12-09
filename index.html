@@ -534,7 +534,7 @@
            Act 1  3-2-1 countdown as large glowing pink-gold particle digits
            Act 2  big "Happy Birthday" appears centre screen (briefly, then hides so the cake is visible)
            Act 3  glowing plate ring forms, bottom layer gathers, top layer stacks on — no confetti while stacking
-           Act 4  "21" of gold particles forms on top, one small flame ignites above it
+           Act 4  "21" of gold particles forms on top, two small flames ignite, one above each digit
            Act 5  colourful round dots burst and scatter to celebrate */
         var T = {
           count3: 0.0,   // countdown("3")
@@ -686,82 +686,133 @@
         var dotTex = softTexture([[0, 'rgba(255,255,255,1)'], [0.22, 'rgba(255,255,255,1)'], [0.45, 'rgba(255,255,255,0.5)'], [1, 'rgba(255,255,255,0)']], 128);
         var glowTex = softTexture([[0, 'rgba(255,190,220,0.85)'], [0.4, 'rgba(255,120,180,0.30)'], [1, 'rgba(255,120,180,0)']], 128);
 
-        /* ---- cake particles: two glowing layers, white/gold with pink/pastel colour, frosting dollops ---- */
-        var H = 4.6, BASE_Y = -3.1;            // cake height (layers only; "21" + flame sit above)
-        var BOT_H = 2.6, BOT_R = 2.15;          // bottom layer
-        var TOP_H = 2.0, TOP_R = 1.45;          // top layer
+        /* ---- cake particles: STRUCTURED sampling — neat rows/rings, sharp edges, 1-2% jitter only ---- */
+        var H = 4.0, BASE_Y = -3.1;            // cake height (layers only; "21" + flames sit above)
+        var BOT_H = 2.2, BOT_R = 2.7;          // bottom layer — wide and squat, like the reference picture
+        var TOP_H = 1.8, TOP_R = 1.75;         // top layer
         var CAKE_TOP = BASE_Y + H;              // y of the top layer's surface
         function cakeRadiusAt(y) { return y < BASE_Y + BOT_H ? BOT_R : TOP_R; }
-        var N = 15000;
+        // ---- cake points, built with structured sampling (no random scatter) ----
+        // side walls: equal-height rows x equal-angle columns (brick-offset rows)
+        // top discs: concentric rings at equal angles, centre point included
+        // edges: dedicated bright rings at exact radii (top rim, bottom rim, layer step)
+        // frosting dollops: evenly spaced domes, each dome = structured rings
+        // decorations: fixed-angle clusters + regular pink dot rings
+        // brightness: structured vertical gradient (bright top -> warm dimmer bottom), never random
+        var _pts = [];
+        function _jitter(amt) { return (Math.random() - 0.5) * 2 * amt; }
+        function _add(x, y, z, layer, layH, col, bright) {
+          _pts.push({ x: x, y: y, z: z, layer: layer, layH: layH, col: col, bright: bright });
+        }
+        var _WHITE = [1, 1, 1], _CREAM = [1, 0.97, 0.9], _GOLD = [1, 0.82, 0.4], _PINK = [1, 0.6, 0.75], _ROSE = [1, 0.35, 0.45];
+        // --- side walls ---
+        function _sideWall(R, y0, Hh, layer, rows, cols) {
+          for (var r = 0; r < rows; r++) {
+            var yy = y0 + (r + 0.5) * (Hh / rows);
+            var layH = (r + 0.5) / rows;
+            var bright = 0.85 + 0.40 * layH;              // structured gradient: dim bottom -> bright top
+            for (var c = 0; c < cols; c++) {
+              var ang = (c + (r % 2) * 0.5) * (Math.PI * 2 / cols);  // brick offset, no vertical seams
+              var rr = R * (1 + _jitter(0.012));           // 1.2% radial micro-jitter only
+              var col = (c % 9 === 4) ? _PINK : (layH > 0.6 ? _WHITE : _GOLD);
+              var b = bright * ((r === rows - 1) ? 1.15 : 1); // bright top rim row
+              _add(Math.cos(ang) * rr, yy + _jitter(0.012), Math.sin(ang) * rr, layer, layH, col, b);
+            }
+          }
+        }
+        _sideWall(BOT_R, BASE_Y, BOT_H, 0, 29, 226);
+        _sideWall(TOP_R, BASE_Y + BOT_H, TOP_H, 1, 24, 147);
+        // --- filled top discs: concentric rings, equal angles, half-step offset per ring ---
+        function _topDisc(R, yTop, layer) {
+          var SP = 0.08;
+          var rings = Math.floor(R / SP);
+          _add(0, yTop, 0, layer, 0.98, _WHITE, 1.3);      // centre point
+          for (var k = 1; k <= rings; k++) {
+            var rk = k * SP;
+            var cnt = Math.max(8, Math.round(Math.PI * 2 * rk / SP));
+            for (var m = 0; m < cnt; m++) {
+              var a = (m + (k % 2) * 0.5) * (Math.PI * 2 / cnt);
+              var rj = rk * (1 + _jitter(0.015));
+              var edge = (k === rings) ? 1.4 : 1.3;          // sharp bright outer ring
+              var cc = (k === rings) ? _GOLD : _WHITE;
+              _add(Math.cos(a) * rj, yTop + _jitter(0.012), Math.sin(a) * rj, layer, 0.98, cc, edge);
+            }
+          }
+        }
+        _topDisc(BOT_R, BASE_Y + BOT_H, 0);
+        _topDisc(TOP_R, CAKE_TOP, 1);
+        // --- sharp edge rings: exact radii, bright, equal angles ---
+        function _edgeRing(R, y, layer, bright, col) {
+          var cnt = Math.round(Math.PI * 2 * R / 0.075);
+          for (var e = 0; e < cnt; e++) {
+            var ae = e * (Math.PI * 2 / cnt);
+            _add(Math.cos(ae) * R, y, Math.sin(ae) * R, layer, 0.98, col, bright);
+          }
+        }
+        _edgeRing(BOT_R, BASE_Y + BOT_H - 0.02, 0, 1.35, _GOLD);  // bottom layer top rim
+        _edgeRing(BOT_R, BASE_Y + 0.03, 0, 1.1, _GOLD);           // bottom layer bottom rim
+        _edgeRing(TOP_R, CAKE_TOP - 0.02, 1, 1.35, _GOLD);        // top layer top rim
+        _edgeRing(TOP_R, BASE_Y + BOT_H + 0.03, 1, 1.1, _GOLD);   // top layer bottom rim
+        _edgeRing(TOP_R, BASE_Y + BOT_H + 0.02, 0, 1.25, _WHITE); // step edge on the bottom disc
+        // --- frosting dollops: evenly spaced domes, structured rings ---
+        function _dollop(cx, cy, cz, layer) {
+          var rings = [15, 30, 45, 60, 75], per = 16, rad = 0.2;
+          for (var j = 0; j < rings.length; j++) {
+            var pol = rings[j] * Math.PI / 180;
+            for (var m = 0; m < per; m++) {
+              var a = (m + (j % 2) * 0.5) * (Math.PI * 2 / per);
+              _add(cx + Math.sin(pol) * Math.cos(a) * rad,
+                   cy + Math.cos(pol) * rad * 0.8,
+                   cz + Math.sin(pol) * Math.sin(a) * rad, layer, 0.97, _CREAM, 1.3);
+            }
+          }
+          _add(cx, cy + rad * 0.8, cz, layer, 0.97, _CREAM, 1.3); // apex
+        }
+        var k2;
+        for (k2 = 0; k2 < 18; k2++) { var ab = k2 / 18 * Math.PI * 2 + 0.22; _dollop(Math.cos(ab) * (BOT_R + 0.02), BASE_Y + BOT_H + 0.06, Math.sin(ab) * (BOT_R + 0.02), 0); }
+        for (k2 = 0; k2 < 14; k2++) { var at = k2 / 14 * Math.PI * 2 + 0.22; _dollop(Math.cos(at) * (TOP_R + 0.02), CAKE_TOP + 0.06, Math.sin(at) * (TOP_R + 0.02), 1); }
+        // --- decorations: fixed-angle clusters + regular pink dot rings ---
+        function _decoCluster(cx, cy, cz, layer) {
+          _add(cx, cy, cz, layer, 0.98, _ROSE, 1.15);
+          var rr2 = [0.07, 0.14];
+          for (var j = 0; j < rr2.length; j++) {
+            var cnt = 6 * (j + 1);
+            for (var m = 0; m < cnt; m++) {
+              var a = (m + (j % 2) * 0.5) * (Math.PI * 2 / cnt);
+              _add(cx + Math.cos(a) * rr2[j], cy + _jitter(0.01), cz + Math.sin(a) * rr2[j], layer, 0.98, (j === 0 ? _ROSE : _PINK), 1.15);
+            }
+          }
+        }
+        for (k2 = 0; k2 < 5; k2++) { var ad = k2 / 5 * Math.PI * 2 + 0.5; _decoCluster(Math.cos(ad) * TOP_R * 0.55, CAKE_TOP + 0.08, Math.sin(ad) * TOP_R * 0.55, 1); }
+        for (k2 = 0; k2 < 4; k2++) { var ad2 = k2 / 4 * Math.PI * 2 + 0.3; _decoCluster(Math.cos(ad2) * BOT_R * 0.8, BASE_Y + BOT_H + 0.08, Math.sin(ad2) * BOT_R * 0.8, 0); }
+        // regular pink dot rings on the top surfaces
+        (function () {
+          var m, a;
+          for (m = 0; m < 36; m++) { a = m * (Math.PI * 2 / 36); _add(Math.cos(a) * TOP_R * 0.85, CAKE_TOP + 0.02, Math.sin(a) * TOP_R * 0.85, 1, 0.98, _PINK, 1.2); }
+          for (m = 0; m < 48; m++) { a = m * (Math.PI * 2 / 48); _add(Math.cos(a) * BOT_R * 0.92, BASE_Y + BOT_H + 0.02, Math.sin(a) * BOT_R * 0.92, 0, 0.98, _PINK, 1.2); }
+        })();
+        // ---- materialise the structured point list ----
+        var N = _pts.length;
         var scatPos = new Float32Array(N * 3), cakePos = new Float32Array(N * 3),
             hNorm = new Float32Array(N), stag = new Float32Array(N),
             layerOf = new Uint8Array(N), layH = new Float32Array(N);
         var tGeo = new THREE.BufferGeometry();
         var tPosArr = new Float32Array(N * 3), tColArr = new Float32Array(N * 3);
-        // white/gold glowing base with pink/pastel colour mixed in
-        var palette = [[1, 1, 1], [1, 0.95, 0.85], [1, 0.82, 0.4], [1, 0.75, 0.85], [1, 0.55, 0.75], [0.8, 0.7, 1], [0.65, 0.95, 0.85]];
-        var weights = [0.22, 0.18, 0.22, 0.18, 0.12, 0.05, 0.03];
-        function pickColor() {
-          var r = Math.random(), acc = 0;
-          for (var i = 0; i < weights.length; i++) { acc += weights[i]; if (r <= acc) return palette[i]; }
-          return palette[0];
-        }
-        // frosting dollops: domes of bright cream particles around each layer's top rim
-        var DOLLOP_BOT = 14, DOLLOP_TOP = 10, DOLLOP_PTS = 70;
-        var N_DOLLOP = (DOLLOP_BOT + DOLLOP_TOP) * DOLLOP_PTS;   // 1680
-        var N_BOT = 9300, N_TOP = N - N_DOLLOP - N_BOT;          // 4020 top-layer volume particles
         for (var i = 0; i < N; i++) {
-          var i3 = i * 3;
-          // scatter: random shell (the opening star cloud)
+          var i3 = i * 3, p = _pts[i];
+          // scatter: random shell (the opening star cloud — transient, before the cake forms)
           var th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
           var sr = 3.4 + Math.random() * 3.0;
           scatPos[i3] = Math.sin(ph) * Math.cos(th) * sr;
           scatPos[i3 + 1] = (Math.random() - 0.35) * 5.4;
           scatPos[i3 + 2] = Math.sin(ph) * Math.sin(th) * sr;
-          var y, ang = Math.random() * Math.PI * 2, col, bright;
-          if (i < N_DOLLOP) {
-            // frosting dollop dome on a layer rim
-            var isTopD = i >= DOLLOP_BOT * DOLLOP_PTS;
-            var dIdx = isTopD ? i - DOLLOP_BOT * DOLLOP_PTS : i;
-            var dCount = isTopD ? DOLLOP_TOP : DOLLOP_BOT;
-            var dNo = Math.floor(dIdx / DOLLOP_PTS);
-            var dAng = (dNo / dCount) * Math.PI * 2 + 0.22;
-            var dR = (isTopD ? TOP_R : BOT_R) + 0.02;
-            var dY = (isTopD ? BASE_Y + H : BASE_Y + BOT_H) + 0.06;
-            var dTh = Math.random() * Math.PI * 2, dPh = Math.acos(Math.random()); // upper hemisphere
-            var dRad = 0.17 * Math.cbrt(Math.random());
-            var dx = Math.sin(dPh) * Math.cos(dTh) * dRad;
-            var dy = Math.cos(dPh) * dRad * 0.8;
-            var dz = Math.sin(dPh) * Math.sin(dTh) * dRad;
-            cakePos[i3] = Math.cos(dAng) * dR + dx;
-            cakePos[i3 + 1] = dY + dy;
-            cakePos[i3 + 2] = Math.sin(dAng) * dR + dz;
-            layerOf[i] = isTopD ? 1 : 0;
-            layH[i] = 0.95 + Math.random() * 0.05;
-            hNorm[i] = isTopD ? 1 : BOT_H / H;
-            col = [1, 0.97, 0.9]; bright = 1.25;
-          } else {
-            var inBottom = i < N_DOLLOP + N_BOT;
-            var layerH = inBottom ? BOT_H : TOP_H;
-            var layerY0 = inBottom ? BASE_Y : BASE_Y + BOT_H;
-            var maxR = inBottom ? BOT_R : TOP_R;
-            y = layerY0 + Math.random() * layerH;
-            var h = (y - BASE_Y) / H;
-            hNorm[i] = Math.max(0, Math.min(1, h));
-            layH[i] = (y - layerY0) / layerH;
-            layerOf[i] = inBottom ? 0 : 1;
-            var crr = maxR * (0.3 + 0.7 * Math.sqrt(Math.random()));
-            crr *= 0.94 + 0.06 * Math.sin(y * 7.0 + ang * 2.0);
-            cakePos[i3] = Math.cos(ang) * crr;
-            cakePos[i3 + 1] = y + (Math.random() - 0.5) * 0.07;
-            cakePos[i3 + 2] = Math.sin(ang) * crr;
-            col = pickColor();
-            bright = (1.12 - hNorm[i] * 0.3) * (0.9 + Math.random() * 0.2);
-          }
+          cakePos[i3] = p.x; cakePos[i3 + 1] = p.y; cakePos[i3 + 2] = p.z;
+          layerOf[i] = p.layer; layH[i] = p.layH;
+          hNorm[i] = Math.max(0, Math.min(1, (p.y - BASE_Y) / H));
           stag[i] = Math.random();
-          tColArr[i3] = Math.min(1, col[0] * bright);
-          tColArr[i3 + 1] = Math.min(1, col[1] * bright);
-          tColArr[i3 + 2] = Math.min(1, col[2] * bright);
+          tColArr[i3] = Math.min(1, p.col[0] * p.bright);
+          tColArr[i3 + 1] = Math.min(1, p.col[1] * p.bright);
+          tColArr[i3 + 2] = Math.min(1, p.col[2] * p.bright);
           tPosArr[i3] = scatPos[i3]; tPosArr[i3 + 1] = scatPos[i3 + 1]; tPosArr[i3 + 2] = scatPos[i3 + 2];
         }
         tGeo.setAttribute('position', new THREE.BufferAttribute(tPosArr, 3));
@@ -786,49 +837,80 @@
         }
         var nebulaTarget = 0, nebulaMix = 0;
 
-        /* ---- cake plate: a glowing golden disc + bright rim ring under the cake ---- */
-        var plateN = 420, plateArr = new Float32Array(plateN * 3);
-        for (var ti = 0; ti < plateN; ti++) {
-          var ta = Math.random() * Math.PI * 2, tr = 0.4 + Math.random() * 2.2;
-          plateArr[ti * 3] = Math.cos(ta) * tr;
-          plateArr[ti * 3 + 1] = BASE_Y - 0.35 + (Math.random() - 0.5) * 0.08;
-          plateArr[ti * 3 + 2] = Math.sin(ta) * tr;
-        }
-        var RING_N = 110;
-        var ringArr = new Float32Array(RING_N * 3);
-        for (var ri2 = 0; ri2 < RING_N; ri2++) {
-          var ra = (ri2 / RING_N) * Math.PI * 2;
-          ringArr[ri2 * 3] = Math.cos(ra) * 2.55;
-          ringArr[ri2 * 3 + 1] = BASE_Y - 0.35;
-          ringArr[ri2 * 3 + 2] = Math.sin(ra) * 2.55;
-        }
+        /* ---- cake plate: wide glowing disc (structured concentric rings) + scalloped lacy rim ---- */
+        var _platePts = [0, BASE_Y - 0.35, 0];
+        (function () {
+          var SP = 0.1, rings = Math.floor(3.3 / SP), k, m;
+          for (k = 1; k <= rings; k++) {
+            var rk = k * SP;
+            var cnt = Math.max(8, Math.round(Math.PI * 2 * rk / SP));
+            for (m = 0; m < cnt; m++) {
+              var a = (m + (k % 2) * 0.5) * (Math.PI * 2 / cnt);
+              _platePts.push(Math.cos(a) * rk, BASE_Y - 0.35, Math.sin(a) * rk);
+            }
+          }
+        })();
+        var plateArr = new Float32Array(_platePts);
+        var plateN = _platePts.length / 3;
         var plateGeo = new THREE.BufferGeometry();
         plateGeo.setAttribute('position', new THREE.BufferAttribute(plateArr, 3));
+        var plateCol = new Float32Array(plateN * 3);
+        for (var pi = 0; pi < plateN; pi++) { plateCol[pi * 3] = 1.0; plateCol[pi * 3 + 1] = 0.75; plateCol[pi * 3 + 2] = 0.45; }
+        plateGeo.setAttribute('color', new THREE.BufferAttribute(plateCol, 3));
         var plate = new THREE.Points(plateGeo, new THREE.PointsMaterial({
-          size: 0.08, map: dotTex, color: 0xd8b36a, transparent: true,
-          depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0
+          size: 0.09, map: dotTex, vertexColors: true, transparent: true,
+          depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8
         }));
         plate.frustumCulled = false;
         group.add(plate);
-        var ringGeo = new THREE.BufferGeometry();
-        ringGeo.setAttribute('position', new THREE.BufferAttribute(ringArr, 3));
-        var plateRing = new THREE.Points(ringGeo, new THREE.PointsMaterial({
-          size: 0.11, map: dotTex, color: 0xffd166, transparent: true,
-          depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0
+        // scalloped rim: radius varies sinusoidally with angle — 22 waves
+        var plateRimN = 260, plateRim = new Float32Array(plateRimN * 3), plateRimCol = new Float32Array(plateRimN * 3);
+        for (var pr = 0; pr < plateRimN; pr++) {
+          var pa = pr * (Math.PI * 2 / plateRimN);
+          var prr = 3.3 + 0.13 * Math.sin(pa * 22);
+          plateRim[pr * 3] = Math.cos(pa) * prr;
+          plateRim[pr * 3 + 1] = BASE_Y - 0.35;
+          plateRim[pr * 3 + 2] = Math.sin(pa) * prr;
+          plateRimCol[pr * 3] = 1.0; plateRimCol[pr * 3 + 1] = 0.85; plateRimCol[pr * 3 + 2] = 0.55;
+        }
+        var plateRimGeo = new THREE.BufferGeometry();
+        plateRimGeo.setAttribute('position', new THREE.BufferAttribute(plateRim, 3));
+        plateRimGeo.setAttribute('color', new THREE.BufferAttribute(plateRimCol, 3));
+        var plateRing = new THREE.Points(plateRimGeo, new THREE.PointsMaterial({
+          size: 0.12, map: dotTex, vertexColors: true, transparent: true,
+          depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.95
         }));
         plateRing.frustumCulled = false;
         group.add(plateRing);
+        // inner ring accent
+        var plateInN = 200, plateIn = new Float32Array(plateInN * 3), plateInCol = new Float32Array(plateInN * 3);
+        for (var pin = 0; pin < plateInN; pin++) {
+          var pia = pin * (Math.PI * 2 / plateInN);
+          plateIn[pin * 3] = Math.cos(pia) * 3.05;
+          plateIn[pin * 3 + 1] = BASE_Y - 0.35;
+          plateIn[pin * 3 + 2] = Math.sin(pia) * 3.05;
+          plateInCol[pin * 3] = 1.0; plateInCol[pin * 3 + 1] = 0.8; plateInCol[pin * 3 + 2] = 0.5;
+        }
+        var plateInGeo = new THREE.BufferGeometry();
+        plateInGeo.setAttribute('position', new THREE.BufferAttribute(plateIn, 3));
+        plateInGeo.setAttribute('color', new THREE.BufferAttribute(plateInCol, 3));
+        var plateRing2 = new THREE.Points(plateInGeo, new THREE.PointsMaterial({
+          size: 0.1, map: dotTex, vertexColors: true, transparent: true,
+          depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.9
+        }));
+        plateRing2.frustumCulled = false;
+        group.add(plateRing2);
 
-        /* ---- "21" topper: gold particles spelling 21 + one small flame above the numbers ---- */
+        /* ---- "21" topper: gold particles spelling 21 (60% of v2 size) + two small flames, one above each digit ---- */
         var HN = 1500, topperArr = new Float32Array(HN * 3), topperTgt = new Float32Array(HN * 3);
-        var TOPPER_Y = CAKE_TOP + 1.85;
+        var TOPPER_Y = CAKE_TOP + 0.55;
         var DIGIT_STROKES = [
-          [ // '2'
-            [[-0.6, 0.55], [-0.2, 0.83], [0.3, 0.83], [0.55, 0.6], [0.4, 0.32], [-0.1, -0.15], [-0.5, -0.72], [-0.58, -0.8], [0.62, -0.8]]
+          [ // '2' — scaled to 60% of v2 (digit height ~0.98, about one top-layer thickness tall)
+            [[-0.36, 0.33], [-0.12, 0.498], [0.18, 0.498], [0.33, 0.36], [0.24, 0.192], [-0.06, -0.09], [-0.3, -0.432], [-0.348, -0.48], [0.372, -0.48]]
           ],
           [ // '1'
-            [[-0.12, 0.62], [0.15, 0.83], [0.15, -0.8]],
-            [[-0.42, -0.8], [0.62, -0.8]]
+            [[-0.072, 0.372], [0.09, 0.498], [0.09, -0.48]],
+            [[-0.252, -0.48], [0.372, -0.48]]
           ]
         ];
         var DIGIT_LENGTHS = DIGIT_STROKES.map(function (strokes) {
@@ -839,7 +921,7 @@
           });
         });
         var DIGIT_TOTAL = DIGIT_LENGTHS.map(function (arr) { return arr.reduce(function (a, b) { return a + b; }, 0); });
-        var DIGIT_XOFF = [-0.68, 0.62];
+        var DIGIT_XOFF = [-0.408, 0.372];
         function digitPoint(u, out) {
           var half = 0.5;
           var dig = u < half ? 0 : 1;
@@ -869,42 +951,52 @@
         var _dp = [0, 0];
         for (var hi = 0; hi < HN; hi++) {
           digitPoint(hi / HN, _dp);
-          topperTgt[hi * 3] = _dp[0] + (Math.random() - 0.5) * 0.035;
-          topperTgt[hi * 3 + 1] = TOPPER_Y + _dp[1] + (Math.random() - 0.5) * 0.035;
+          topperTgt[hi * 3] = _dp[0] + (Math.random() - 0.5) * 0.025;
+          topperTgt[hi * 3 + 1] = TOPPER_Y + _dp[1] + (Math.random() - 0.5) * 0.025;
           topperTgt[hi * 3 + 2] = (Math.random() - 0.5) * 0.1;
           topperArr[hi * 3 + 1] = -999;
         }
         var topperGeo = new THREE.BufferGeometry();
         topperGeo.setAttribute('position', new THREE.BufferAttribute(topperArr, 3));
         var topperPts = new THREE.Points(topperGeo, new THREE.PointsMaterial({
-          size: 0.13, map: dotTex, color: 0xffc94d, transparent: true,
+          size: 0.11, map: dotTex, color: 0xffc94d, transparent: true,
           depthWrite: false, blending: THREE.AdditiveBlending, opacity: 1
         }));
         topperPts.frustumCulled = false;
-        group.add(topperPts);
+        var topperGroup = new THREE.Group(); // digits + flames stay facing the camera while the cake rotates
+        group.add(topperGroup);
+        topperGroup.add(topperPts);
         var topperGlow = new THREE.Sprite(new THREE.SpriteMaterial({
           map: glowTex, color: 0xffd166, transparent: true, opacity: 0,
           depthWrite: false, blending: THREE.AdditiveBlending
         }));
         topperGlow.position.set(0, TOPPER_Y + 0.1, 0);
-        topperGlow.scale.set(2.1, 2.1, 1);
-        group.add(topperGlow);
-        /* one small flame above the "21" (no candles on the cake) */
-        var FLAME_POS = new THREE.Vector3(0, TOPPER_Y + 1.18, 0);
-        var flame = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: glowTex, color: 0xffb020, transparent: true, opacity: 0,
-          depthWrite: false, blending: THREE.AdditiveBlending
-        }));
-        flame.position.copy(FLAME_POS);
-        flame.scale.set(0.5, 0.7, 1);
-        group.add(flame);
-        var flameCore = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: dotTex, color: 0xfff6c9, transparent: true, opacity: 0,
-          depthWrite: false, blending: THREE.AdditiveBlending
-        }));
-        flameCore.position.copy(FLAME_POS);
-        flameCore.scale.set(0.24, 0.34, 1);
-        group.add(flameCore);
+        topperGlow.scale.set(1.6, 1.6, 1);
+        topperGroup.add(topperGlow);
+        /* two small flames, one above each digit (no candles on the cake) */
+        var FLAME_POSITIONS = [
+          new THREE.Vector3(DIGIT_XOFF[0], TOPPER_Y + 0.90, 0),
+          new THREE.Vector3(DIGIT_XOFF[1] + 0.05, TOPPER_Y + 0.90, 0)
+        ];
+        var flameSprites = [], flameCores = [];
+        FLAME_POSITIONS.forEach(function (fp) {
+          var fsp = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: glowTex, color: 0xffb020, transparent: true, opacity: 0,
+            depthWrite: false, blending: THREE.AdditiveBlending
+          }));
+          fsp.position.copy(fp);
+          fsp.scale.set(0.42, 0.58, 1);
+          topperGroup.add(fsp);
+          flameSprites.push(fsp);
+          var fco = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: dotTex, color: 0xfff6c9, transparent: true, opacity: 0,
+            depthWrite: false, blending: THREE.AdditiveBlending
+          }));
+          fco.position.copy(fp);
+          fco.scale.set(0.2, 0.28, 1);
+          topperGroup.add(fco);
+          flameCores.push(fco);
+        });
 
         /* ---- 3-2-1 countdown: large glowing pink-gold particle digits, centre stage ---- */
         var CD_N = 1000;
@@ -1146,10 +1238,10 @@
 
         /* ---- invisible cake cylinder for tap raycasts ---- */
         var cakeMesh = new THREE.Mesh(
-          new THREE.CylinderGeometry(2.5, 2.5, 5.4, 20, 1, true),
+          new THREE.CylinderGeometry(3.1, 3.1, 6.4, 20, 1, true),
           new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false, side: THREE.DoubleSide })
         );
-        cakeMesh.position.y = BASE_Y + 2.7;
+        cakeMesh.position.y = BASE_Y + 2.6;
         group.add(cakeMesh);
 
         /* ---- user photo polaroids hung on the cake (up to 6 at once) ---- */
@@ -1404,8 +1496,8 @@
           if (scrollHint) scrollHint.classList.remove('on');
           flameLit = true;
           if (relightTimer) clearTimeout(relightTimer);
-          flame.visible = true;
-          flameCore.material.opacity = 0;
+          flameSprites.forEach(function (f) { f.visible = true; });
+          flameCores.forEach(function (fc) { fc.material.opacity = 0; });
           burstDone = false; burstAt = -1; cdDigit = -1;
           if (introTitle) introTitle.classList.remove('show');
         }
@@ -1454,6 +1546,7 @@
           var plateOp = clamp01((t - T.plate) / 0.9) * (1 - nebulaMix);
           plate.material.opacity = plateOp * 0.5;
           plateRing.material.opacity = plateOp * 0.85;
+          plateRing2.material.opacity = plateOp * 0.7;
 
           // "21" topper rises and beats gently
           var hp = easeOut(clamp01((t - T.topper) / (T.topperDone - T.topper)));
@@ -1476,7 +1569,7 @@
           // soft pool of light under the cake, swelling as the layers gather
           var pool = clamp01((t - T.layer1) / (T.layer2Done - T.layer1));
           groundGlow.material.opacity = (0.1 + pool * 0.22) * (1 - nebulaMix * 0.7);
-          var poolS = 6.6 + pool * 1.6;
+          var poolS = 7.6 + pool * 2.0;
           groundGlow.scale.set(poolS, poolS * 0.34, 1);
         }
         function updateDom(t) {
@@ -1501,6 +1594,11 @@
           renderer.setSize(w, h);
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
+          // auto-fit the bigger cake: keep the plate + flames inside the stage at any aspect
+          var halfTan = Math.tan(27.5 * Math.PI / 180);
+          var needH = 6.6 / (2 * halfTan);
+          var needW = 7.6 / (2 * halfTan * camera.aspect);
+          camTarget = Math.max(6.8, Math.min(16, Math.max(needH, needW)));
         }
         window.addEventListener('resize', resize);
         resize();
@@ -1517,6 +1615,7 @@
             rotY += (targetRotY - rotY) * 0.06;
             rotX += (targetRotX - rotX) * 0.06;
             group.rotation.y = rotY;
+            topperGroup.rotation.y = -rotY; // digits + flames always face the camera
             group.rotation.x = rotX;
 
             camDist += (camTarget - camDist) * 0.08;
@@ -1530,23 +1629,26 @@
             // celebration burst of colourful dots after the cake is done
             if (elapsed >= T.burst && !burstDone) { burstDone = true; fireDotBurst(); launchFirework(); }
             updateDotBurst(dt, elapsed);
-            // the one small flame above the "21": fades in at T.flame, flickers, brighter while wishing
+            // two small flames above the "21", one above each digit: fade in at T.flame, flicker, brighter while wishing
             var flameFade = clamp01((elapsed - T.flame) / 0.6);
             if (flameLit && flameFade > 0) {
-              flame.visible = true;
-              if (nowMs < wishUntil) {
-                flame.scale.set(0.72, 1.0, 1);
-                flame.material.opacity = 0.95 * flameFade;
-                flameCore.material.opacity = 0.9 * flameFade;
-              } else {
-                var flk = 0.8 + 0.2 * Math.sin(now * 13) + 0.08 * Math.sin(now * 29);
-                flame.scale.set(0.5 * flk, 0.7 * flk, 1);
-                flame.material.opacity = (0.75 + 0.2 * Math.sin(now * 17)) * flameFade;
-                flameCore.material.opacity = (0.6 + 0.25 * Math.sin(now * 21)) * flameFade;
-              }
+              flameSprites.forEach(function (flame, fi) {
+                var flameCore = flameCores[fi];
+                flame.visible = true;
+                if (nowMs < wishUntil) {
+                  flame.scale.set(0.6, 0.84, 1);
+                  flame.material.opacity = 0.95 * flameFade;
+                  flameCore.material.opacity = 0.9 * flameFade;
+                } else {
+                  var flk = 0.8 + 0.2 * Math.sin(now * 13 + fi * 2.4) + 0.08 * Math.sin(now * 29 + fi * 1.7);
+                  flame.scale.set(0.42 * flk, 0.58 * flk, 1);
+                  flame.material.opacity = (0.75 + 0.2 * Math.sin(now * 17 + fi * 3.1)) * flameFade;
+                  flameCore.material.opacity = (0.6 + 0.25 * Math.sin(now * 21 + fi * 2.2)) * flameFade;
+                }
+              });
             } else if (!flameLit) {
-              flame.visible = false;
-              flameCore.material.opacity = 0;
+              flameSprites.forEach(function (flame) { flame.visible = false; });
+              flameCores.forEach(function (flameCore) { flameCore.material.opacity = 0; });
             }
             // while wishing: golden sparkles keep rising from the cake top
             if (nowMs < wishUntil && nowMs - lastWishSpkAt > 120) {
@@ -2286,20 +2388,20 @@
         function blowOutFlame() {
           if (!flameLit) return;
           flameLit = false;
-          flame.visible = false;
-          flameCore.material.opacity = 0;
-          spawnSmoke(FLAME_POS);
+          flameSprites.forEach(function (f) { f.visible = false; });
+          flameCores.forEach(function (fc) { fc.material.opacity = 0; });
+          spawnSmoke(FLAME_POSITIONS[0]);
+          spawnSmoke(FLAME_POSITIONS[1]);
           launchFirework();
           setTimeout(launchFirework, 350);
           fxTag('🎂 小火苗吹灭啦 · 愿望一定会实现');
           if (relightTimer) clearTimeout(relightTimer);
           relightTimer = setTimeout(function () {
             flameLit = true;
-            flame.visible = true;
+            flameSprites.forEach(function (f) { f.visible = true; });
             fxTag('🎂 小火苗又点亮啦');
           }, 4000);
         }
-
         /* gesture guide panel */
         var gestureOverlay = document.getElementById('gestureOverlay');
         document.getElementById('gestureListBtn').addEventListener('click', function () { gestureOverlay.classList.add('open'); });
