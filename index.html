@@ -345,6 +345,18 @@
         opacity: 0; transition: opacity 1s ease;
       }
       .sig.show { opacity: 1; }
+      /* ---------- intro "Happy Birthday" title, centre stage ---------- */
+      #introTitle {
+        position: absolute; left: 0; right: 0; top: 30%; z-index: 6;
+        text-align: center; pointer-events: none;
+        font-family: "Great Vibes", "Pinyon Script", cursive;
+        font-size: clamp(54px, 10vw, 100px); color: #ffc7dd;
+        text-shadow: 0 0 24px rgba(255, 92, 158, .9), 0 0 60px rgba(255, 92, 158, .45);
+        opacity: 0; transform: scale(.85);
+        transition: opacity .55s ease, transform .55s ease;
+      }
+      #introTitle.show { opacity: 1; transform: scale(1); }
+
       #errBox {
         position: fixed; left: 12px; right: 12px; top: 12px; z-index: 50;
         display: none; padding: 10px 14px; border-radius: 8px;
@@ -355,28 +367,29 @@
         body { overflow: hidden; }
         .layout {
           grid-template-columns: 1fr;
-          grid-template-rows: 58dvh 42dvh;
+          grid-template-rows: 46dvh 54dvh;
           height: 100dvh; min-height: 0;
         }
-        /* cake stays fixed in the upper ~58% */
+        /* cake stays fixed in the upper ~46% */
         .stage { order: 1; min-height: 0; }
-        /* blessing fixed in the lower ~42%; only its text scrolls inside */
-        .msg-wrap { order: 2; min-height: 0; padding: 8px 18px 190px; align-items: stretch; overflow: hidden; }
+        /* blessing fixed in the lower ~54%; the whole block fits at once — no internal scrolling */
+        .msg-wrap { order: 2; min-height: 0; padding: 6px 18px 158px; align-items: stretch; overflow: hidden; }
         .msg { display: flex; flex-direction: column; min-height: 0; height: 100%; }
-        .merry { font-size: 32px; text-align: center; margin: 0 0 2px; }
-        .to { text-align: center; font-size: 12.5px; margin: 2px 0 6px; }
-        .blessing { flex: 1 1 auto; min-height: 0; overflow-y: auto; font-size: 14px; line-height: 1.85; }
-        .sig { text-align: center; margin-top: 6px; }
+        .merry { font-size: 30px; text-align: center; margin: 0 0 2px; }
+        .to { text-align: center; font-size: 12px; margin: 1px 0 5px; }
+        .blessing { flex: 1 1 auto; min-height: 0; overflow-y: visible; font-size: 14px; line-height: 1.8; }
+        .sig { text-align: center; margin-top: 5px; font-size: 12px; }
         /* code panel stays on desktop only — no room in the phone split screen */
         .code-wrap { display: none; }
         .dock { width: 97vw; gap: 6px; }
-        .bubble { font-size: 13.5px; padding: 8px 16px; }
-        .dbtn { font-size: 13.5px; min-height: 38px; padding: 6px 2px; }
+        .bubble { font-size: 13px; padding: 7px 16px; }
+        .dbtn { font-size: 13px; min-height: 36px; padding: 5px 2px; }
         .dock-hint { display: none; }
         #grabCard { width: 96px; top: 50px; right: 10px; }
         #camPreview { width: 92px; height: 69px; }
-        /* no page scrolling on phones, so the "keep reading" arrow is gone */
+        /* the whole blessing fits, so the "keep reading" arrow is gone */
         #scrollHint.on { display: none; }
+        #introTitle { font-size: 44px; }
       }
       @media (prefers-reduced-motion: reduce) {
         .caret { animation: none; }
@@ -403,7 +416,8 @@
       </section>
 
       <section class="stage">
-        <div id="scene" role="img" aria-label="粉白色粒子生日蛋糕，两层蛋糕，顶上有蜡烛和 21 字样，蛋糕旁有小礼物盒，五彩纸屑飘落"></div>
+        <div id="scene" role="img" aria-label="粉白色粒子生日蛋糕，两层蛋糕，顶上有 21 字样和小火苗，五彩纸屑飘落"></div>
+        <div id="introTitle">Happy Birthday</div>
         <button id="replayBtn" type="button" title="重播动画" aria-label="重播动画">↻</button>
         <figure id="grabCard">
           <button class="gc-close" id="grabClose" type="button" aria-label="收起照片卡">✕</button>
@@ -427,7 +441,7 @@
         <div class="btn-row">
           <button class="dbtn" id="gestureListBtn" type="button">📖 手势大全</button>
         </div>
-        <div class="dock-hint">拖拽旋转 · 滚轮 / 双指缩放 · 点一下蛋糕许个愿，蜡烛熄灭再亮起 · 点照片卡放大看<br />照片保存在本机浏览器里，下次打开还在</div>
+        <div class="dock-hint">拖拽旋转 · 滚轮 / 双指缩放 · 点一下蛋糕许个愿，小火苗熄灭再亮起 · 点照片卡放大看<br />照片保存在本机浏览器里，下次打开还在</div>
       </div>
 
       <section class="msg-wrap" aria-label="祝福">
@@ -495,11 +509,9 @@
           <div class="g-row"><span class="g-ico">✊</span><span class="g-name">握拳</span><span class="g-desc">星云聚回生日蛋糕</span></div>
           <div class="g-row"><span class="g-ico">✌️</span><span class="g-name">剪刀手</span><span class="g-desc">放一场更绚烂的烟花</span></div>
           <div class="g-row"><span class="g-ico">👍</span><span class="g-name">点赞</span><span class="g-desc">下一场更绚烂的爱心雨</span></div>
-          <div class="g-row"><span class="g-ico">👐</span><span class="g-name">双手开合</span><span class="g-desc">两只手拉开就放大，合拢就缩小</span></div>
-          <div class="g-row"><span class="g-ico">🙌</span><span class="g-name">挥手摇一摇</span><span class="g-desc">手掌左右快速摇动，摇落一片彩带</span></div>
-          <div class="g-row"><span class="g-ico">🙏</span><span class="g-name">双手合十</span><span class="g-desc">许个愿，烛光变亮、金色星光从蛋糕上升起来</span></div>
-          <div class="g-row"><span class="g-ico">🤲</span><span class="g-name">手掌前推</span><span class="g-desc">像吹蜡烛一样往前推，蜡烛熄灭、放烟花，几秒后重新点亮</span></div>
-          <div class="g-row"><span class="g-ico">🫰</span><span class="g-name">比心</span><span class="g-desc">拇指食指比心，蛋糕顶上炸开一颗大爱心，再下一场爱心雨</span></div>
+          <div class="g-row"><span class="g-ico">🙏</span><span class="g-name">双手合十</span><span class="g-desc">许个愿，小火苗变亮、金色星光从蛋糕上升起来</span></div>
+          <div class="g-row"><span class="g-ico">👌</span><span class="g-name">OK手势</span><span class="g-desc">拇指食指圈成 OK，蛋糕顶上炸开大爱心，再下一场爱心雨</span></div>
+          <div class="g-row"><span class="g-ico">☝️</span><span class="g-name">食指朝上</span><span class="g-desc">只伸食指朝上，吹灭数字上的小火苗，烟花绽放，几秒后重新点亮</span></div>
         </div>
         <p class="music-note">先点下面的「✋ 手势控制」打开摄像头，再对着镜头做手势就行；识别不到也没关系，下面的按钮都还能用。</p>
         <button class="card-close" id="gestureClose" type="button">知道啦</button>
@@ -518,40 +530,46 @@
 
         var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        /* ============ timeline (seconds), matched to the video's four acts ============
-           Act 1  gift opens, one bright point spirals up drawing the cake outline
-           Act 2  particles gather bottom-up into a two-layer cake
-           Act 3  finished cake + bright icing swirl + small gift at its foot
-           Act 4  a "21" of gold particles rises above the candles and beats */
+        /* ============ timeline (seconds), new intro: countdown → Happy Birthday → layers stack → dots burst ============
+           Act 1  3-2-1 countdown as large glowing pink-gold particle digits
+           Act 2  big "Happy Birthday" appears centre screen (briefly, then hides so the cake is visible)
+           Act 3  glowing plate ring forms, bottom layer gathers, top layer stacks on — no confetti while stacking
+           Act 4  "21" of gold particles forms on top, one small flame ignites above it
+           Act 5  colourful round dots burst and scatter to celebrate */
         var T = {
-          giftOpen: 1.6,   // const light = gift.open();
-          spiral: 2.4,     // await light.spiral();
-          release: 5.0,    // const dust = light.release();
-          gather: 5.8,     // await dust.gather();
-          formLine: 8.6,   // cake.formFrom(dust);
-          formed: 9.8,
-          icing: 10.0,     // await dust.trace(icing);
-          icingDone: 12.6,
-          topper: 12.8,    // cake.topper = twentyOne(dust);
-          topperDone: 14.6,
-          write: 14.6,     // write("Happy Birthday");
-          toAt: 15.4,
-          blessAt: 16.0,
-          end: 24.5
+          count3: 0.0,   // countdown("3")
+          count2: 0.9,   // countdown("2")
+          count1: 1.8,   // countdown("1")
+          happy: 2.7,    // show("Happy Birthday")
+          happyEnd: 3.7, // hide the big title so the cake stacking is visible
+          plate: 4.4,    // cake.plate()
+          layer1: 5.2,   // cake.layer(1)
+          layer1Done: 7.2,
+          layer2: 7.4,   // cake.layer(2)
+          layer2Done: 9.4,
+          topper: 9.6,   // cake.topper = twentyOne(dust)
+          topperDone: 11.2,
+          flame: 11.4,   // cake.lightFlame()
+          burst: 12.2,   // confetti.burst() — colourful dots, only after the cake is done
+          write: 12.6,   // write("Happy Birthday")
+          toAt: 13.4,
+          blessAt: 14.0,
+          end: 26
         };
 
         /* ============ code lines ============ */
         var LINES = [
           { t: 0.2, tokens: [['// Happy Birthday', 'tok-com']] },
-          { t: 0.9, tokens: [['const ', 'tok-kw'], ['cake', 'tok-var'], [' = ', 'tok-pn'], ['new ', 'tok-kw'], ['Cake', 'tok-cls'], ['();', 'tok-pn']] },
-          { t: 1.6, tokens: [['const ', 'tok-kw'], ['light', 'tok-var'], [' = ', 'tok-pn'], ['gift', 'tok-var'], ['.', 'tok-pn'], ['open', 'tok-fn'], ['();', 'tok-pn']] },
-          { t: 2.4, tokens: [['await ', 'tok-kw'], ['light', 'tok-var'], ['.', 'tok-pn'], ['spiral', 'tok-fn'], ['();', 'tok-pn']] },
-          { t: 5.0, tokens: [['const ', 'tok-kw'], ['dust', 'tok-var'], [' = ', 'tok-pn'], ['light', 'tok-var'], ['.', 'tok-pn'], ['release', 'tok-fn'], ['();', 'tok-pn']] },
-          { t: 5.8, tokens: [['await ', 'tok-kw'], ['dust', 'tok-var'], ['.', 'tok-pn'], ['gather', 'tok-fn'], ['();', 'tok-pn']] },
-          { t: 8.6, tokens: [['cake', 'tok-var'], ['.', 'tok-pn'], ['formFrom', 'tok-fn'], ['(', 'tok-pn'], ['dust', 'tok-var'], [');', 'tok-pn']] },
-          { t: 10.0, tokens: [['await ', 'tok-kw'], ['dust', 'tok-var'], ['.', 'tok-pn'], ['trace', 'tok-fn'], ['(', 'tok-pn'], ['icing', 'tok-var'], [');', 'tok-pn']] },
-          { t: 12.8, tokens: [['cake', 'tok-var'], ['.', 'tok-pn'], ['topper', 'tok-prop'], [' = ', 'tok-pn'], ['twentyOne', 'tok-fn'], ['(', 'tok-pn'], ['dust', 'tok-var'], [');', 'tok-pn']] },
-          { t: 14.6, tokens: [['write', 'tok-fn'], ['(', 'tok-pn'], ['"Happy Birthday"', 'tok-str'], [');', 'tok-pn']] }
+          { t: 0.5, tokens: [['const ', 'tok-kw'], ['cake', 'tok-var'], [' = ', 'tok-pn'], ['new ', 'tok-kw'], ['Cake', 'tok-cls'], ['();', 'tok-pn']] },
+          { t: 0.9, tokens: [['countdown', 'tok-fn'], ['(', 'tok-pn'], ['3', 'tok-str'], [', ', 'tok-pn'], ['2', 'tok-str'], [', ', 'tok-pn'], ['1', 'tok-str'], [');', 'tok-pn']] },
+          { t: 2.7, tokens: [['show', 'tok-fn'], ['(', 'tok-pn'], ['"Happy Birthday"', 'tok-str'], [');', 'tok-pn']] },
+          { t: 4.4, tokens: [['cake', 'tok-var'], ['.', 'tok-pn'], ['plate', 'tok-fn'], ['();', 'tok-pn']] },
+          { t: 5.2, tokens: [['cake', 'tok-var'], ['.', 'tok-pn'], ['layer', 'tok-fn'], ['(', 'tok-pn'], ['1', 'tok-str'], [');', 'tok-pn']] },
+          { t: 7.4, tokens: [['cake', 'tok-var'], ['.', 'tok-pn'], ['layer', 'tok-fn'], ['(', 'tok-pn'], ['2', 'tok-str'], [');', 'tok-pn']] },
+          { t: 9.6, tokens: [['cake', 'tok-var'], ['.', 'tok-pn'], ['topper', 'tok-prop'], [' = ', 'tok-pn'], ['twentyOne', 'tok-fn'], ['(', 'tok-pn'], ['dust', 'tok-var'], [');', 'tok-pn']] },
+          { t: 11.4, tokens: [['cake', 'tok-var'], ['.', 'tok-pn'], ['lightFlame', 'tok-fn'], ['();', 'tok-pn']] },
+          { t: 12.2, tokens: [['confetti', 'tok-var'], ['.', 'tok-pn'], ['burst', 'tok-fn'], ['();', 'tok-pn']] },
+          { t: 12.6, tokens: [['write', 'tok-fn'], ['(', 'tok-pn'], ['"Happy Birthday"', 'tok-str'], [');', 'tok-pn']] }
         ];
         var codePre = document.getElementById('codePre');
         var lineEls = LINES.map(function (L, i) {
@@ -589,15 +607,13 @@
 
         /* ============ blessing, typed line by line ============ */
         var BLESS_LINES = [
-          '生日快乐唐老师！',
-          '很开心生命中有你这样一位朋友。',
-          '今天是你21岁生日，',
-          '是我们相识的第1420天！',
+          '生日快乐唐老师！很开心生命中有你这样一位朋友。',
+          '今天是你21岁生日，是我们相识的第1420天！',
           '希望新的一岁，你能遇见更多有趣的人和事，',
           '去更多想去的地方，体验更多美好的瞬间。',
           '祝你越来越美丽，愿你一直被爱包围，',
-          '也一直拥有爱自己的能力。',
-          '未来的日子，一切顺心，天天开心！'
+          '也一直拥有爱自己的能力。未来的日子，',
+          '一切顺心，天天开心！'
         ];
         var blessLineChars = BLESS_LINES.map(function (s) { return Array.from(s); });
         var BLESS_TOTAL = blessLineChars.reduce(function (a, c) { return a + c.length; }, 0);
@@ -607,6 +623,7 @@
         var merryEl = document.getElementById('merry');
         var toEl = document.getElementById('toLine');
         var sigEl = document.getElementById('sig');
+        var introTitle = document.getElementById('introTitle');
         var blessLineEls = blessLineChars.map(function () {
           var sp = document.createElement('span');
           sp.className = 'bl-line';
@@ -632,16 +649,9 @@
           } else {
             blessCaret.style.display = 'none';
           }
-          // phone portrait: the blessing panel is fixed — only its text scrolls inside it
+          // phone portrait: the whole blessing fits in the panel — no scrolling needed
           var narrow = window.matchMedia && window.matchMedia('(max-width: 980px)').matches;
-          if (scrollHint) scrollHint.classList.toggle('on', typing && narrow && !REDUCED);
-          if (typing && narrow && !REDUCED && active !== blessActiveLine && active >= 0 && active < blessLineEls.length) {
-            var panel = blessEl.closest ? blessEl.closest('.blessing') : null;
-            var target = blessLineEls[active];
-            if (panel && target) {
-              panel.scrollTop = Math.max(0, target.offsetTop - panel.clientHeight * 0.35);
-            }
-          }
+          if (scrollHint) scrollHint.classList.toggle('on', false);
           if (!typing) blessActiveLine = -1; else blessActiveLine = active;
         }
 
@@ -676,72 +686,89 @@
         var dotTex = softTexture([[0, 'rgba(255,255,255,1)'], [0.22, 'rgba(255,255,255,1)'], [0.45, 'rgba(255,255,255,0.5)'], [1, 'rgba(255,255,255,0)']], 128);
         var glowTex = softTexture([[0, 'rgba(255,190,220,0.85)'], [0.4, 'rgba(255,120,180,0.30)'], [1, 'rgba(255,120,180,0)']], 128);
 
-        /* ---- cake particles: two stacked cylinders (big bottom layer, smaller top layer) ---- */
-        var H = 4.6, BASE_Y = -3.1;            // cake height (layers only, candles + "21" sit above)
+        /* ---- cake particles: two glowing layers, white/gold with pink/pastel colour, frosting dollops ---- */
+        var H = 4.6, BASE_Y = -3.1;            // cake height (layers only; "21" + flame sit above)
         var BOT_H = 2.6, BOT_R = 2.15;          // bottom layer
         var TOP_H = 2.0, TOP_R = 1.45;          // top layer
-        var CAKE_TOP = BASE_Y + H;              // y of the top layer's surface (candles stand here)
+        var CAKE_TOP = BASE_Y + H;              // y of the top layer's surface
         function cakeRadiusAt(y) { return y < BASE_Y + BOT_H ? BOT_R : TOP_R; }
-        var N = 8500;
-        var giftPos = new Float32Array(N * 3), outPos = new Float32Array(N * 3),
-            scatPos = new Float32Array(N * 3), cakePos = new Float32Array(N * 3),
-            hNorm = new Float32Array(N), stag = new Float32Array(N);
+        var N = 15000;
+        var scatPos = new Float32Array(N * 3), cakePos = new Float32Array(N * 3),
+            hNorm = new Float32Array(N), stag = new Float32Array(N),
+            layerOf = new Uint8Array(N), layH = new Float32Array(N);
         var tGeo = new THREE.BufferGeometry();
         var tPosArr = new Float32Array(N * 3), tColArr = new Float32Array(N * 3);
-        var palette = [[1, 1, 1], [1, 0.96, 0.88], [1, 0.85, 0.91], [1, 0.62, 0.78], [1, 0.42, 0.67], [1, 0.82, 0.4]];
-        var weights = [0.24, 0.18, 0.24, 0.16, 0.10, 0.08];
+        // white/gold glowing base with pink/pastel colour mixed in
+        var palette = [[1, 1, 1], [1, 0.95, 0.85], [1, 0.82, 0.4], [1, 0.75, 0.85], [1, 0.55, 0.75], [0.8, 0.7, 1], [0.65, 0.95, 0.85]];
+        var weights = [0.22, 0.18, 0.22, 0.18, 0.12, 0.05, 0.03];
         function pickColor() {
           var r = Math.random(), acc = 0;
           for (var i = 0; i < weights.length; i++) { acc += weights[i]; if (r <= acc) return palette[i]; }
           return palette[0];
         }
+        // frosting dollops: domes of bright cream particles around each layer's top rim
+        var DOLLOP_BOT = 14, DOLLOP_TOP = 10, DOLLOP_PTS = 70;
+        var N_DOLLOP = (DOLLOP_BOT + DOLLOP_TOP) * DOLLOP_PTS;   // 1680
+        var N_BOT = 9300, N_TOP = N - N_DOLLOP - N_BOT;          // 4020 top-layer volume particles
         for (var i = 0; i < N; i++) {
           var i3 = i * 3;
-          // gift: inside the gift box at centre
-          giftPos[i3] = (Math.random() - 0.5) * 0.8;
-          giftPos[i3 + 1] = -0.9 + (Math.random() - 0.5) * 0.55;
-          giftPos[i3 + 2] = (Math.random() - 0.5) * 0.8;
-          // pick a layer by volume: ~74% bottom, ~26% top
-          var inBottom = Math.random() < 0.74;
-          var layerH = inBottom ? BOT_H : TOP_H;
-          var layerY0 = inBottom ? BASE_Y : BASE_Y + BOT_H;
-          var maxR = inBottom ? BOT_R : TOP_R;
-          // a few particles sit on the frosting rim (top edge of each layer), brighter cream
-          var rim = Math.random() < 0.08;
-          var y = rim ? (layerY0 + layerH - 0.05 + Math.random() * 0.1) : (layerY0 + Math.random() * layerH);
-          var h = (y - BASE_Y) / H;
-          hNorm[i] = Math.max(0, Math.min(1, h)); stag[i] = Math.random();
-          var ang = Math.random() * Math.PI * 2;
-          // outline: on the cylinder surface (slightly proud on the rim)
-          var oR = rim ? maxR + 0.07 : maxR;
-          outPos[i3] = Math.cos(ang) * oR;
-          outPos[i3 + 1] = y;
-          outPos[i3 + 2] = Math.sin(ang) * oR;
-          // cake volume: fuller near the surface, slight ripple
-          var rr = maxR * (0.3 + 0.7 * Math.sqrt(Math.random()));
-          rr *= 0.94 + 0.06 * Math.sin(y * 7.0 + ang * 2.0);
-          cakePos[i3] = Math.cos(ang) * rr;
-          cakePos[i3 + 1] = y + (Math.random() - 0.5) * 0.07;
-          cakePos[i3 + 2] = Math.sin(ang) * rr;
-          // scatter: random shell
+          // scatter: random shell (the opening star cloud)
           var th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
           var sr = 3.4 + Math.random() * 3.0;
           scatPos[i3] = Math.sin(ph) * Math.cos(th) * sr;
           scatPos[i3 + 1] = (Math.random() - 0.35) * 5.4;
           scatPos[i3 + 2] = Math.sin(ph) * Math.sin(th) * sr;
-          // brightest at the bottom, gently dimmer toward the top; rim particles glow cream
-          var col = rim ? [1, 0.98, 0.9] : pickColor();
-          var bright = (1.06 - hNorm[i] * 0.4) * (0.82 + Math.random() * 0.18) * (rim ? 1.15 : 1);
+          var y, ang = Math.random() * Math.PI * 2, col, bright;
+          if (i < N_DOLLOP) {
+            // frosting dollop dome on a layer rim
+            var isTopD = i >= DOLLOP_BOT * DOLLOP_PTS;
+            var dIdx = isTopD ? i - DOLLOP_BOT * DOLLOP_PTS : i;
+            var dCount = isTopD ? DOLLOP_TOP : DOLLOP_BOT;
+            var dNo = Math.floor(dIdx / DOLLOP_PTS);
+            var dAng = (dNo / dCount) * Math.PI * 2 + 0.22;
+            var dR = (isTopD ? TOP_R : BOT_R) + 0.02;
+            var dY = (isTopD ? BASE_Y + H : BASE_Y + BOT_H) + 0.06;
+            var dTh = Math.random() * Math.PI * 2, dPh = Math.acos(Math.random()); // upper hemisphere
+            var dRad = 0.17 * Math.cbrt(Math.random());
+            var dx = Math.sin(dPh) * Math.cos(dTh) * dRad;
+            var dy = Math.cos(dPh) * dRad * 0.8;
+            var dz = Math.sin(dPh) * Math.sin(dTh) * dRad;
+            cakePos[i3] = Math.cos(dAng) * dR + dx;
+            cakePos[i3 + 1] = dY + dy;
+            cakePos[i3 + 2] = Math.sin(dAng) * dR + dz;
+            layerOf[i] = isTopD ? 1 : 0;
+            layH[i] = 0.95 + Math.random() * 0.05;
+            hNorm[i] = isTopD ? 1 : BOT_H / H;
+            col = [1, 0.97, 0.9]; bright = 1.25;
+          } else {
+            var inBottom = i < N_DOLLOP + N_BOT;
+            var layerH = inBottom ? BOT_H : TOP_H;
+            var layerY0 = inBottom ? BASE_Y : BASE_Y + BOT_H;
+            var maxR = inBottom ? BOT_R : TOP_R;
+            y = layerY0 + Math.random() * layerH;
+            var h = (y - BASE_Y) / H;
+            hNorm[i] = Math.max(0, Math.min(1, h));
+            layH[i] = (y - layerY0) / layerH;
+            layerOf[i] = inBottom ? 0 : 1;
+            var crr = maxR * (0.3 + 0.7 * Math.sqrt(Math.random()));
+            crr *= 0.94 + 0.06 * Math.sin(y * 7.0 + ang * 2.0);
+            cakePos[i3] = Math.cos(ang) * crr;
+            cakePos[i3 + 1] = y + (Math.random() - 0.5) * 0.07;
+            cakePos[i3 + 2] = Math.sin(ang) * crr;
+            col = pickColor();
+            bright = (1.12 - hNorm[i] * 0.3) * (0.9 + Math.random() * 0.2);
+          }
+          stag[i] = Math.random();
           tColArr[i3] = Math.min(1, col[0] * bright);
           tColArr[i3 + 1] = Math.min(1, col[1] * bright);
           tColArr[i3 + 2] = Math.min(1, col[2] * bright);
-          tPosArr[i3] = giftPos[i3]; tPosArr[i3 + 1] = giftPos[i3 + 1]; tPosArr[i3 + 2] = giftPos[i3 + 2];
+          tPosArr[i3] = scatPos[i3]; tPosArr[i3 + 1] = scatPos[i3 + 1]; tPosArr[i3 + 2] = scatPos[i3 + 2];
         }
         tGeo.setAttribute('position', new THREE.BufferAttribute(tPosArr, 3));
         tGeo.setAttribute('color', new THREE.BufferAttribute(tColArr, 3));
         var cakePts = new THREE.Points(tGeo, new THREE.PointsMaterial({
-          size: 0.078, map: dotTex, vertexColors: true, transparent: true,
-          depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.9
+          size: 0.085, map: dotTex, vertexColors: true, transparent: true,
+          depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.95
         }));
         cakePts.frustumCulled = false;
         group.add(cakePts);
@@ -759,71 +786,85 @@
         }
         var nebulaTarget = 0, nebulaMix = 0;
 
-        /* ---- cake plate: a flat golden disc under the cake ---- */
-        var plateN = 260, plateArr = new Float32Array(plateN * 3);
+        /* ---- cake plate: a glowing golden disc + bright rim ring under the cake ---- */
+        var plateN = 420, plateArr = new Float32Array(plateN * 3);
         for (var ti = 0; ti < plateN; ti++) {
           var ta = Math.random() * Math.PI * 2, tr = 0.4 + Math.random() * 2.2;
           plateArr[ti * 3] = Math.cos(ta) * tr;
           plateArr[ti * 3 + 1] = BASE_Y - 0.35 + (Math.random() - 0.5) * 0.08;
           plateArr[ti * 3 + 2] = Math.sin(ta) * tr;
         }
+        var RING_N = 110;
+        var ringArr = new Float32Array(RING_N * 3);
+        for (var ri2 = 0; ri2 < RING_N; ri2++) {
+          var ra = (ri2 / RING_N) * Math.PI * 2;
+          ringArr[ri2 * 3] = Math.cos(ra) * 2.55;
+          ringArr[ri2 * 3 + 1] = BASE_Y - 0.35;
+          ringArr[ri2 * 3 + 2] = Math.sin(ra) * 2.55;
+        }
         var plateGeo = new THREE.BufferGeometry();
         plateGeo.setAttribute('position', new THREE.BufferAttribute(plateArr, 3));
         var plate = new THREE.Points(plateGeo, new THREE.PointsMaterial({
-          size: 0.075, map: dotTex, color: 0xd8b36a, transparent: true,
+          size: 0.08, map: dotTex, color: 0xd8b36a, transparent: true,
           depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0
         }));
         plate.frustumCulled = false;
         group.add(plate);
-
-        /* ---- icing swirl: one continuous bright band winding ~3 turns around the cake layers ---- */
-        var M = 1900, icingArr = new Float32Array(M * 3), icingU = new Float32Array(M);
-        var icingGeo = new THREE.BufferGeometry();
-        icingGeo.setAttribute('position', new THREE.BufferAttribute(icingArr, 3));
-        var icing = new THREE.Points(icingGeo, new THREE.PointsMaterial({
-          size: 0.16, map: dotTex, color: 0xff1f7a, transparent: true,
-          depthWrite: false, blending: THREE.AdditiveBlending, opacity: 1
+        var ringGeo = new THREE.BufferGeometry();
+        ringGeo.setAttribute('position', new THREE.BufferAttribute(ringArr, 3));
+        var plateRing = new THREE.Points(ringGeo, new THREE.PointsMaterial({
+          size: 0.11, map: dotTex, color: 0xffd166, transparent: true,
+          depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0
         }));
-        icing.frustumCulled = false;
-        group.add(icing);
-        function icingPoint(u, out, idx) {
-          var y = BASE_Y + 0.15 + u * (H - 0.5);
-          var r = cakeRadiusAt(y) + 0.24;
-          var a = u * Math.PI * 6.0; // one continuous bright band, ~3 turns
-          out[idx] = Math.cos(a) * r; out[idx + 1] = y; out[idx + 2] = Math.sin(a) * r;
-        }
-        for (var ri = 0; ri < M; ri++) { icingU[ri] = ri / M; icingArr[ri * 3 + 1] = -999; }
+        plateRing.frustumCulled = false;
+        group.add(plateRing);
 
-        /* ---- "21" topper: gold particles spelling 21, rising above the candles and beating ---- */
-        var HN = 720, topperArr = new Float32Array(HN * 3), topperTgt = new Float32Array(HN * 3);
+        /* ---- "21" topper: gold particles spelling 21 + one small flame above the numbers ---- */
+        var HN = 1500, topperArr = new Float32Array(HN * 3), topperTgt = new Float32Array(HN * 3);
         var TOPPER_Y = CAKE_TOP + 1.85;
-        // digit strokes (x, y) in a 1.5 x 1.6 box, sampled by arc length
         var DIGIT_STROKES = [
-          [[-0.42, 1.35], [-0.2, 1.62], [0.15, 1.62], [0.38, 1.4], [0.38, 1.05], [0.3, 0.85], [-0.1, 0.35], [-0.42, 0.05], [0.38, 0.05]],
-          [[0.62, 1.35], [0.85, 1.62], [0.85, 0.05]],
-          [[0.62, 0.05], [1.08, 0.05]]
+          [ // '2'
+            [[-0.6, 0.55], [-0.2, 0.83], [0.3, 0.83], [0.55, 0.6], [0.4, 0.32], [-0.1, -0.15], [-0.5, -0.72], [-0.58, -0.8], [0.62, -0.8]]
+          ],
+          [ // '1'
+            [[-0.12, 0.62], [0.15, 0.83], [0.15, -0.8]],
+            [[-0.42, -0.8], [0.62, -0.8]]
+          ]
         ];
-        var DIGIT_LEN = DIGIT_STROKES.map(function (st) {
-          var L = 0;
-          for (var s = 1; s < st.length; s++) L += Math.hypot(st[s][0] - st[s - 1][0], st[s][1] - st[s - 1][1]);
-          return L;
+        var DIGIT_LENGTHS = DIGIT_STROKES.map(function (strokes) {
+          return strokes.map(function (st) {
+            var L = 0;
+            for (var s = 1; s < st.length; s++) L += Math.hypot(st[s][0] - st[s - 1][0], st[s][1] - st[s - 1][1]);
+            return L;
+          });
         });
-        var DIGIT_TOTAL = DIGIT_LEN.reduce(function (a, b) { return a + b; }, 0);
+        var DIGIT_TOTAL = DIGIT_LENGTHS.map(function (arr) { return arr.reduce(function (a, b) { return a + b; }, 0); });
+        var DIGIT_XOFF = [-0.68, 0.62];
         function digitPoint(u, out) {
-          var d = u * DIGIT_TOTAL, si = 0;
-          while (si < DIGIT_STROKES.length - 1 && d > DIGIT_LEN[si]) { d -= DIGIT_LEN[si]; si++; }
-          var st = DIGIT_STROKES[si], rem = d;
-          for (var s = 1; s < st.length; s++) {
-            var seg = Math.hypot(st[s][0] - st[s - 1][0], st[s][1] - st[s - 1][1]);
-            if (rem <= seg || s === st.length - 1) {
-              var f = seg > 0 ? rem / seg : 0;
-              out[0] = st[s - 1][0] + (st[s][0] - st[s - 1][0]) * f - 0.33;
-              out[1] = st[s - 1][1] + (st[s][1] - st[s - 1][1]) * f - 0.83;
+          var half = 0.5;
+          var dig = u < half ? 0 : 1;
+          var uu = (u - dig * half) / half;
+          var strokes = DIGIT_STROKES[dig], lens = DIGIT_LENGTHS[dig], total = DIGIT_TOTAL[dig];
+          var d = uu * total;
+          for (var s = 0; s < strokes.length; s++) {
+            if (d <= lens[s] || s === strokes.length - 1) {
+              var st = strokes[s], segLen = lens[s], rem = d;
+              for (var k = 1; k < st.length; k++) {
+                var seg = Math.hypot(st[k][0] - st[k - 1][0], st[k][1] - st[k - 1][1]);
+                if (rem <= seg || k === st.length - 1) {
+                  var f = seg > 0 ? rem / seg : 0;
+                  out[0] = DIGIT_XOFF[dig] + st[k - 1][0] + (st[k][0] - st[k - 1][0]) * f;
+                  out[1] = st[k - 1][1] + (st[k][1] - st[k - 1][1]) * f;
+                  return;
+                }
+                rem -= seg;
+              }
+              out[0] = DIGIT_XOFF[dig] + st[st.length - 1][0];
+              out[1] = st[st.length - 1][1];
               return;
             }
-            rem -= seg;
+            d -= lens[s];
           }
-          out[0] = st[st.length - 1][0] - 0.33; out[1] = st[st.length - 1][1] - 0.83;
         }
         var _dp = [0, 0];
         for (var hi = 0; hi < HN; hi++) {
@@ -836,7 +877,7 @@
         var topperGeo = new THREE.BufferGeometry();
         topperGeo.setAttribute('position', new THREE.BufferAttribute(topperArr, 3));
         var topperPts = new THREE.Points(topperGeo, new THREE.PointsMaterial({
-          size: 0.125, map: dotTex, color: 0xffc94d, transparent: true,
+          size: 0.13, map: dotTex, color: 0xffc94d, transparent: true,
           depthWrite: false, blending: THREE.AdditiveBlending, opacity: 1
         }));
         topperPts.frustumCulled = false;
@@ -848,64 +889,168 @@
         topperGlow.position.set(0, TOPPER_Y + 0.1, 0);
         topperGlow.scale.set(2.1, 2.1, 1);
         group.add(topperGlow);
+        /* one small flame above the "21" (no candles on the cake) */
+        var FLAME_POS = new THREE.Vector3(0, TOPPER_Y + 1.18, 0);
+        var flame = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: glowTex, color: 0xffb020, transparent: true, opacity: 0,
+          depthWrite: false, blending: THREE.AdditiveBlending
+        }));
+        flame.position.copy(FLAME_POS);
+        flame.scale.set(0.5, 0.7, 1);
+        group.add(flame);
+        var flameCore = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: dotTex, color: 0xfff6c9, transparent: true, opacity: 0,
+          depthWrite: false, blending: THREE.AdditiveBlending
+        }));
+        flameCore.position.copy(FLAME_POS);
+        flameCore.scale.set(0.24, 0.34, 1);
+        group.add(flameCore);
 
-        /* ---- birthday candles on the top layer: sticks + flickering flames ---- */
-        var CANDLE_N = 5;
-        var candleFlames = [], candleTips = [];
-        (function () {
-          var stickGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.55, 8);
-          var stickCols = [0xfff0f6, 0xffd166, 0xff8fbf, 0xb7e3ff, 0xffffff];
-          for (var ci = 0; ci < CANDLE_N; ci++) {
-            var ca = (ci / CANDLE_N) * Math.PI * 2 + 0.5;
-            var cx = Math.cos(ca) * 0.8, cz = Math.sin(ca) * 0.8;
-            var stick = new THREE.Mesh(stickGeo, new THREE.MeshBasicMaterial({ color: stickCols[ci % stickCols.length] }));
-            stick.position.set(cx, CAKE_TOP + 0.27, cz);
-            group.add(stick);
-            var fl = new THREE.Sprite(new THREE.SpriteMaterial({
-              map: glowTex, color: 0xffb020, transparent: true, opacity: 0.9,
-              depthWrite: false, blending: THREE.AdditiveBlending
-            }));
-            fl.position.set(cx, CAKE_TOP + 0.72, cz);
-            fl.scale.set(0.34, 0.44, 1);
-            group.add(fl);
-            candleFlames.push(fl);
-            candleTips.push(new THREE.Vector3(cx, CAKE_TOP + 0.75, cz));
+        /* ---- 3-2-1 countdown: large glowing pink-gold particle digits, centre stage ---- */
+        var CD_N = 1000;
+        var CD_STROKES = [
+          [[-0.55, 1.25], [-0.1, 1.6], [0.45, 1.55], [0.7, 1.2], [0.55, 0.85], [0.25, 0.6], [0.6, 0.35], [0.7, -0.1], [0.5, -0.55], [0.1, -0.7], [-0.5, -0.65]],
+          [[-0.7, 1.2], [-0.3, 1.6], [0.35, 1.6], [0.65, 1.25], [0.45, 0.8], [0.0, 0.3], [-0.55, -0.6], [-0.65, -0.7], [0.7, -0.7]],
+          [[-0.15, 1.35], [0.15, 1.6], [0.15, -0.7], [-0.45, -0.7], [0.6, -0.7]]
+        ];
+        var CD_LEN = CD_STROKES.map(function (st) {
+          var L = 0;
+          for (var s = 1; s < st.length; s++) L += Math.hypot(st[s][0] - st[s - 1][0], st[s][1] - st[s - 1][1]);
+          return L;
+        });
+        function cdPoint(digit, u, out) {
+          var st = CD_STROKES[digit], total = CD_LEN[digit], d = u * total;
+          for (var s = 1; s < st.length; s++) {
+            var seg = Math.hypot(st[s][0] - st[s - 1][0], st[s][1] - st[s - 1][1]);
+            if (d <= seg || s === st.length - 1) {
+              var f = seg > 0 ? d / seg : 0;
+              out[0] = st[s - 1][0] + (st[s][0] - st[s - 1][0]) * f;
+              out[1] = st[s - 1][1] + (st[s][1] - st[s - 1][1]) * f;
+              return;
+            }
+            d -= seg;
           }
-        })();
-
-        /* ---- spiral comet trail (winds up the cake outline) ---- */
-        var TRAIL = 340, trailArr = new Float32Array(TRAIL * 3);
-        for (var ci = 0; ci < TRAIL; ci++) {
-          var cu = ci / (TRAIL - 1);
-          var cy = BASE_Y + cu * 5.0;
-          var cr = cakeRadiusAt(cy) + 0.24;
-          var ca = cu * Math.PI * 7;
-          trailArr[ci * 3] = Math.cos(ca) * cr;
-          trailArr[ci * 3 + 1] = cy;
-          trailArr[ci * 3 + 2] = Math.sin(ca) * cr;
+          out[0] = st[st.length - 1][0]; out[1] = st[st.length - 1][1];
         }
-        var trailGeo = new THREE.BufferGeometry();
-        trailGeo.setAttribute('position', new THREE.BufferAttribute(trailArr, 3));
-        var trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({
-          color: 0xffb9d4, transparent: true, opacity: 0.85,
-          blending: THREE.AdditiveBlending, depthWrite: false
-        }));
-        trailGeo.setDrawRange(0, 0);
-        trail.frustumCulled = false;
-        group.add(trail);
-        var comet = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: glowTex, color: 0xffd6e8, transparent: true, opacity: 0,
+        var cdArr = new Float32Array(CD_N * 3), cdTgt = new Float32Array(CD_N * 3),
+            cdScat = new Float32Array(CD_N * 3), cdCol = new Float32Array(CD_N * 3),
+            cdStag = new Float32Array(CD_N);
+        var _cp = [0, 0];
+        for (var ci = 0; ci < CD_N; ci++) {
+          cdPoint(0, ci / CD_N, _cp);
+          cdTgt[ci * 3] = _cp[0] + (Math.random() - 0.5) * 0.04;
+          cdTgt[ci * 3 + 1] = 0.5 + _cp[1] + (Math.random() - 0.5) * 0.04;
+          cdTgt[ci * 3 + 2] = (Math.random() - 0.5) * 0.12;
+          var cth = Math.random() * Math.PI * 2, cph = Math.acos(2 * Math.random() - 1), csr = 2.2 + Math.random() * 2.4;
+          cdScat[ci * 3] = Math.sin(cph) * Math.cos(cth) * csr;
+          cdScat[ci * 3 + 1] = 0.5 + (Math.random() - 0.5) * 4.5;
+          cdScat[ci * 3 + 2] = Math.sin(cph) * Math.sin(cth) * csr;
+          cdStag[ci] = Math.random();
+          var mix = Math.random();
+          var cc = mix < 0.5 ? [1, 0.3, 0.55] : (mix < 0.85 ? [1, 0.75, 0.3] : [1, 0.6, 0.75]);
+          cdCol[ci * 3] = cc[0]; cdCol[ci * 3 + 1] = cc[1]; cdCol[ci * 3 + 2] = cc[2];
+          cdArr[ci * 3 + 1] = -999;
+        }
+        var cdGeo = new THREE.BufferGeometry();
+        cdGeo.setAttribute('position', new THREE.BufferAttribute(cdArr, 3));
+        cdGeo.setAttribute('color', new THREE.BufferAttribute(cdCol, 3));
+        var cdMat = new THREE.PointsMaterial({
+          size: 0.11, map: dotTex, vertexColors: true, transparent: true, opacity: 0,
           depthWrite: false, blending: THREE.AdditiveBlending
-        }));
-        comet.scale.set(1.15, 1.15, 1);
-        group.add(comet);
-        // bright core at the head of the spiral light
-        var cometCore = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: dotTex, color: 0xffffff, transparent: true, opacity: 0,
+        });
+        var cdPts = new THREE.Points(cdGeo, cdMat);
+        cdPts.frustumCulled = false;
+        group.add(cdPts);
+        var cdDigit = -1;
+        function updateCountdown(t, now) {
+          var step = t < T.count2 ? 0 : (t < T.count1 ? 1 : (t < T.happy ? 2 : -1));
+          if (step < 0) { cdMat.opacity = 0; return; }
+          var stepStart = [T.count3, T.count2, T.count1][step];
+          var local = t - stepStart; // 0..0.9
+          var env = Math.min(1, local / 0.10) * Math.min(1, Math.max(0, (0.9 - local) / 0.20));
+          cdMat.opacity = env * 0.95;
+          if (step !== cdDigit) {
+            cdDigit = step;
+            for (var ci2 = 0; ci2 < CD_N; ci2++) {
+              cdPoint(step, ci2 / CD_N, _cp);
+              cdTgt[ci2 * 3] = _cp[0] + (Math.random() - 0.5) * 0.04;
+              cdTgt[ci2 * 3 + 1] = 0.5 + _cp[1] + (Math.random() - 0.5) * 0.04;
+              cdTgt[ci2 * 3 + 2] = (Math.random() - 0.5) * 0.12;
+            }
+          }
+          var arr = cdGeo.attributes.position.array;
+          for (var ci3 = 0; ci3 < CD_N; ci3++) {
+            var p = easeOut(clamp01((local - cdStag[ci3] * 0.15) / 0.25));
+            arr[ci3 * 3] = lerp(cdScat[ci3 * 3], cdTgt[ci3 * 3], p);
+            arr[ci3 * 3 + 1] = lerp(cdScat[ci3 * 3 + 1], cdTgt[ci3 * 3 + 1], p) + Math.sin(now * 1.1 + ci3) * 0.01 * p;
+            arr[ci3 * 3 + 2] = lerp(cdScat[ci3 * 3 + 2], cdTgt[ci3 * 3 + 2], p);
+          }
+          cdGeo.attributes.position.needsUpdate = true;
+        }
+
+        /* ---- celebration dot burst: colourful ROUND dots scatter after the cake is done ---- */
+        var DB_N = 1100;
+        var dbArr = new Float32Array(DB_N * 3), dbCol = new Float32Array(DB_N * 3),
+            dbBase = new Float32Array(DB_N * 3), dbVel = new Float32Array(DB_N * 3),
+            dbLife = new Float32Array(DB_N);
+        var DB_COLORS = [[1, 0.36, 0.62], [1, 0.82, 0.4], [0.71, 0.47, 1], [0.49, 0.77, 1], [1, 1, 1], [1, 0.55, 0.75], [0.6, 1, 0.6]];
+        var dbGeo = new THREE.BufferGeometry();
+        dbGeo.setAttribute('position', new THREE.BufferAttribute(dbArr, 3));
+        dbGeo.setAttribute('color', new THREE.BufferAttribute(dbCol, 3));
+        for (var di0 = 0; di0 < DB_N; di0++) { dbArr[di0 * 3 + 1] = -999; }
+        var dbMat = new THREE.PointsMaterial({
+          size: 0.14, map: dotTex, vertexColors: true, transparent: true, opacity: 0,
           depthWrite: false, blending: THREE.AdditiveBlending
-        }));
-        cometCore.scale.set(0.34, 0.34, 1);
-        group.add(cometCore);
+        });
+        var dbPts = new THREE.Points(dbGeo, dbMat);
+        dbPts.frustumCulled = false;
+        group.add(dbPts);
+        var burstDone = false, burstAt = -1;
+        function fireDotBurst() {
+          burstAt = elapsed;
+          dbMat.opacity = 1;
+          for (var di = 0; di < DB_N; di++) {
+            var i3 = di * 3;
+            var th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+            var rr = Math.random() * 0.6;
+            dbArr[i3] = Math.sin(ph) * Math.cos(th) * rr;
+            dbArr[i3 + 1] = 0.5 + (Math.random() - 0.5) * 1.0;
+            dbArr[i3 + 2] = Math.sin(ph) * Math.sin(th) * rr;
+            var sp = 3.5 + Math.random() * 5.5;
+            dbVel[i3] = Math.sin(ph) * Math.cos(th) * sp;
+            dbVel[i3 + 1] = Math.abs(Math.cos(ph)) * sp * 0.7 + 1.5;
+            dbVel[i3 + 2] = Math.sin(ph) * Math.sin(th) * sp;
+            dbLife[di] = 2.6 + Math.random() * 1.2;
+            var c = DB_COLORS[di % DB_COLORS.length];
+            dbBase[i3] = c[0]; dbBase[i3 + 1] = c[1]; dbBase[i3 + 2] = c[2];
+            dbCol[i3] = c[0]; dbCol[i3 + 1] = c[1]; dbCol[i3 + 2] = c[2];
+          }
+          dbGeo.attributes.position.needsUpdate = true;
+          dbGeo.attributes.color.needsUpdate = true;
+        }
+        function updateDotBurst(dt, t) {
+          if (burstAt < 0) { if (dbMat.opacity > 0) dbMat.opacity = 0; return; }
+          var age = t - burstAt;
+          for (var di = 0; di < DB_N; di++) {
+            var i3 = di * 3;
+            if (age >= dbLife[di]) {
+              dbArr[i3 + 1] = -999;
+              dbCol[i3] = 0; dbCol[i3 + 1] = 0; dbCol[i3 + 2] = 0;
+              continue;
+            }
+            dbVel[i3 + 1] -= 2.6 * dt;
+            dbVel[i3] *= (1 - 0.15 * dt); dbVel[i3 + 2] *= (1 - 0.15 * dt);
+            dbArr[i3] += dbVel[i3] * dt;
+            dbArr[i3 + 1] += dbVel[i3 + 1] * dt;
+            dbArr[i3 + 2] += dbVel[i3 + 2] * dt;
+            var fade = age > dbLife[di] - 0.7 ? Math.max(0, (dbLife[di] - age) / 0.7) : 1;
+            dbCol[i3] = dbBase[i3] * fade;
+            dbCol[i3 + 1] = dbBase[i3 + 1] * fade;
+            dbCol[i3 + 2] = dbBase[i3 + 2] * fade;
+          }
+          dbGeo.attributes.position.needsUpdate = true;
+          dbGeo.attributes.color.needsUpdate = true;
+        }
 
         /* ---- ground glow ---- */
         var groundGlow = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -915,46 +1060,6 @@
         groundGlow.position.set(0, BASE_Y - 0.55, 0);
         groundGlow.scale.set(8, 2.8, 1);
         group.add(groundGlow);
-
-        /* ---- gift box ---- */
-        function giftBox(scale) {
-          var g = new THREE.Group();
-          var baseMat = new THREE.MeshStandardMaterial({ color: 0xf75c9a, roughness: 0.35, metalness: 0.1, emissive: 0x57122e });
-          var lidMat = new THREE.MeshStandardMaterial({ color: 0xff8fbf, roughness: 0.3, metalness: 0.1, emissive: 0x6b183c });
-          var ribMat = new THREE.MeshStandardMaterial({ color: 0xfff0f6, roughness: 0.4, metalness: 0.25, emissive: 0x44202f });
-          var base = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.72, 1.05), baseMat);
-          base.position.y = 0.36; g.add(base);
-          var r1 = new THREE.Mesh(new THREE.BoxGeometry(1.07, 0.72, 0.2), ribMat); r1.position.y = 0.36; g.add(r1);
-          var r2 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.72, 1.07), ribMat); r2.position.y = 0.36; g.add(r2);
-          var lid = new THREE.Group();
-          var lidMesh = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.24, 1.18), lidMat); lid.add(lidMesh);
-          var lr1 = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.24, 0.2), ribMat); lid.add(lr1);
-          var lr2 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.24, 1.2), ribMat); lid.add(lr2);
-          var bowGeo = new THREE.TorusGeometry(0.13, 0.045, 10, 22);
-          var bowMat = new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.3, metalness: 0.6, emissive: 0x4d3200 });
-          var b1 = new THREE.Mesh(bowGeo, bowMat); b1.position.set(-0.13, 0.2, 0); b1.rotation.z = 0.6; lid.add(b1);
-          var b2 = new THREE.Mesh(bowGeo, bowMat); b2.position.set(0.13, 0.2, 0); b2.rotation.z = -0.6; lid.add(b2);
-          lid.position.y = 0.84;
-          g.add(lid);
-          g.scale.setScalar(scale);
-          g.userData.lid = lid;
-          g.userData.mats = [baseMat, lidMat, ribMat, bowMat];
-          return g;
-        }
-        var mainGift = giftBox(1.0);
-        mainGift.position.set(0, -1.55, 0);
-        group.add(mainGift);
-        var smallGift = giftBox(0.5);
-        smallGift.position.set(0, BASE_Y - 0.55, 1.25);
-        smallGift.rotation.y = 0.35;
-        smallGift.visible = false;
-        group.add(smallGift);
-        var burst = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: glowTex, color: 0xffc7dd, transparent: true, opacity: 0,
-          depthWrite: false, blending: THREE.AdditiveBlending
-        }));
-        burst.position.set(0, -0.6, 0); burst.scale.set(0.1, 0.1, 1);
-        group.add(burst);
 
         /* ---- confetti / glitter: colourful falling pieces ---- */
         var CFN = 650, cfArr = new Float32Array(CFN * 3), cfSpd = new Float32Array(CFN), cfCol = new Float32Array(CFN * 3);
@@ -1249,7 +1354,7 @@
           lastX = e.clientX; lastY = e.clientY;
           lastInteract = elapsed;
           // wipe golden sparkles across the cake while dragging over it
-          if (elapsed > T.formed && performance.now() - lastSparkleAt > 70) {
+          if (elapsed > T.flame && performance.now() - lastSparkleAt > 70) {
             var hit = pickAt(e.clientX, e.clientY);
             if (hit && hit.object === cakeMesh) {
               spawnSparkles(group.worldToLocal(hit.point.clone()), 5, 0.55);
@@ -1268,7 +1373,7 @@
               if (hit.object.userData && hit.object.userData.photoEntry) openLightbox(hit.object.userData.photoEntry.dataUrl, hit.object.userData.photoEntry);
               else if (hit.object === cakeMesh) {
                 spawnSparkles(group.worldToLocal(hit.point.clone()), 46, 1);
-                if (elapsed > T.formed) blowOutCandles();
+                if (elapsed > T.flame) blowOutFlame();
               }
             }
           }
@@ -1297,9 +1402,12 @@
           if (nebulaBtn) { nebulaBtn.classList.remove('active'); nebulaBtn.textContent = '✨ 散成星云'; }
           if (bubbleEl) bubbleEl.classList.remove('show');
           if (scrollHint) scrollHint.classList.remove('on');
-          candlesLit = true;
+          flameLit = true;
           if (relightTimer) clearTimeout(relightTimer);
-          candleFlames.forEach(function (f) { f.visible = true; });
+          flame.visible = true;
+          flameCore.material.opacity = 0;
+          burstDone = false; burstAt = -1; cdDigit = -1;
+          if (introTitle) introTitle.classList.remove('show');
         }
         document.getElementById('replayBtn').addEventListener('click', restart);
         if (REDUCED) { elapsed = T.end; }
@@ -1309,19 +1417,17 @@
           var pos = tGeo.attributes.position.array;
           for (var i = 0; i < N; i++) {
             var i3 = i * 3, x, y, z;
-            if (t < T.release) {
-              // Act 1: particles wait inside the gift while one bright point spirals up
-              x = giftPos[i3]; y = giftPos[i3 + 1]; z = giftPos[i3 + 2];
-            } else if (t < T.gather) {
-              // light released: dust blooms outward before gathering
-              var p0 = easeOut(clamp01((t - T.release) / (T.gather - T.release)));
-              x = lerp(giftPos[i3], scatPos[i3], p0);
-              y = lerp(giftPos[i3 + 1], scatPos[i3 + 1], p0);
-              z = lerp(giftPos[i3 + 2], scatPos[i3 + 2], p0);
-            } else if (t < T.formed) {
-              // Act 2: gather bottom-up — the lowest particles settle first,
-              // the cake fills upward, with a gentle inward swirl
-              var p3 = easeInOut(clamp01((t - T.gather - hNorm[i] * 2.3) / 1.6));
+            var lay = layerOf[i];
+            var win0 = lay === 0 ? T.layer1 : T.layer2;
+            var win1 = lay === 0 ? T.layer1Done : T.layer2Done;
+            if (t < win0) {
+              // still drifting in the scattered star cloud
+              x = scatPos[i3] + Math.sin(now * 0.6 + i) * 0.05;
+              y = scatPos[i3 + 1] + Math.cos(now * 0.5 + i * 1.3) * 0.05;
+              z = scatPos[i3 + 2];
+            } else if (t < win1) {
+              // layer gathers with a gentle inward swirl, staggered by height within the layer
+              var p3 = easeInOut(clamp01((t - win0 - layH[i] * 0.9) / 1.5));
               x = lerp(scatPos[i3], cakePos[i3], p3);
               y = lerp(scatPos[i3 + 1], cakePos[i3 + 1], p3) + Math.sin(p3 * Math.PI) * 0.25;
               z = lerp(scatPos[i3 + 2], cakePos[i3 + 2], p3);
@@ -1344,19 +1450,12 @@
             pos[i3] = x; pos[i3 + 1] = y; pos[i3 + 2] = z;
           }
           tGeo.attributes.position.needsUpdate = true;
-          plate.material.opacity = clamp01((t - T.formed) / 1.2) * 0.38 * (1 - nebulaMix);
+          // glowing plate + rim ring fade in as the plate forms
+          var plateOp = clamp01((t - T.plate) / 0.9) * (1 - nebulaMix);
+          plate.material.opacity = plateOp * 0.5;
+          plateRing.material.opacity = plateOp * 0.85;
 
-          // icing
-          var rp = clamp01((t - T.icing) / (T.icingDone - T.icing));
-          var rPos = icingGeo.attributes.position.array;
-          for (var ri = 0; ri < M; ri++) {
-            if (rp * 1.04 > icingU[ri]) icingPoint(icingU[ri], rPos, ri * 3);
-            else { rPos[ri * 3] = 0; rPos[ri * 3 + 1] = -999; rPos[ri * 3 + 2] = 0; }
-          }
-          icingGeo.attributes.position.needsUpdate = true;
-          icing.material.opacity = 1 - nebulaMix;
-
-          // topper
+          // "21" topper rises and beats gently
           var hp = easeOut(clamp01((t - T.topper) / (T.topperDone - T.topper)));
           var pulse = t >= T.topperDone ? 1 + Math.sin(now * 3.0) * 0.055 : 1;
           var hPos = topperGeo.attributes.position.array;
@@ -1371,49 +1470,15 @@
           topperGlow.material.opacity = hp * (0.20 + 0.05 * Math.sin(now * 3.0)) * (1 - nebulaMix);
           topperPts.material.opacity = 1 - nebulaMix;
 
-          // Act 1: spiral trail drawn by the bright comet head, then fades as dust gathers
-          if (t >= T.spiral && t < T.gather + 0.7) {
-            var sp = clamp01((t - T.spiral) / (T.release - T.spiral));
-            trailGeo.setDrawRange(0, Math.floor(sp * TRAIL));
-            trail.material.opacity = t > T.gather ? 0.9 * (1 - (t - T.gather) / 0.7) : 0.9;
-            var cu = sp, cy = BASE_Y + cu * 5.0, cr = cakeRadiusAt(cy) + 0.24, ca = cu * Math.PI * 7;
-            comet.position.set(Math.cos(ca) * cr, cy, Math.sin(ca) * cr);
-            cometCore.position.copy(comet.position);
-            var headOn = sp < 1 ? 1 : Math.max(0, 1 - (t - T.release) / 0.3);
-            comet.material.opacity = 0.95 * headOn;
-            cometCore.material.opacity = headOn;
-          } else {
-            trailGeo.setDrawRange(0, 0);
-            comet.material.opacity = 0;
-            cometCore.material.opacity = 0;
-          }
+          // 3-2-1 countdown digits
+          updateCountdown(t, now);
 
-          // soft pool of light under the cake, swelling as the cake gathers
-          var pool = clamp01((t - T.gather) / (T.formed - T.gather));
+          // soft pool of light under the cake, swelling as the layers gather
+          var pool = clamp01((t - T.layer1) / (T.layer2Done - T.layer1));
           groundGlow.material.opacity = (0.1 + pool * 0.22) * (1 - nebulaMix * 0.7);
           var poolS = 6.6 + pool * 1.6;
           groundGlow.scale.set(poolS, poolS * 0.34, 1);
-
-          // gift: open, then shrink & settle to the cake base
-          var lid = mainGift.userData.lid;
-          var op = easeOut(clamp01((t - T.giftOpen) / 1.1));
-          lid.position.y = 0.84 + op * 1.25;
-          lid.position.x = op * 0.55;
-          lid.rotation.z = op * 0.95;
-          var fade = 1 - clamp01((t - (T.gather + 0.6)) / 1.6);
-          mainGift.userData.mats.forEach(function (m) { m.transparent = true; m.opacity = Math.max(fade, 0); });
-          mainGift.visible = fade > 0.01;
-          var bp = clamp01((t - (T.giftOpen + 0.55)) / 1.5);
-          burst.material.opacity = bp > 0 && bp < 1 ? Math.sin(bp * Math.PI) * 0.85 : 0;
-          var bs = 0.5 + bp * 5.5;
-          burst.scale.set(bs, bs, 1);
-          smallGift.visible = t > T.formed - 0.4;
-          if (smallGift.visible) {
-            var sg = clamp01((t - (T.formed - 0.4)) / 1.0);
-            smallGift.scale.setScalar(0.5 * easeOut(sg));
-          }
         }
-
         function updateDom(t) {
           for (var i = 0; i < LINES.length; i++) {
             var L = LINES[i];
@@ -1423,12 +1488,12 @@
           }
           if (t >= T.write) merryEl.classList.add('show');
           if (t >= T.toAt) toEl.classList.add('show');
-          if (t >= T.formed && bubbleEl) bubbleEl.classList.add('show');
+          if (t >= T.flame) bubbleEl.classList.add('show');
+          if (introTitle) introTitle.classList.toggle('show', t >= T.happy && t < T.happyEnd);
           var bc = Math.floor(clamp01((t - T.blessAt) / 0.06 / BLESS_TOTAL) * BLESS_TOTAL);
           renderBlessing(bc);
           if (bc >= BLESS_TOTAL) sigEl.classList.add('show');
         }
-
         function resize() {
           var w = container.clientWidth, h = container.clientHeight;
           if (!w || !h) return;
@@ -1462,15 +1527,26 @@
             updateSparkles(dt);
             updateSmoke(dt);
             updateFireworks(dt);
-            // birthday candles: flickering flames (brighter while wishing)
-            if (candlesLit) {
-              for (var ci2 = 0; ci2 < candleFlames.length; ci2++) {
-                var fl2 = candleFlames[ci2];
-                if (nowMs < wishUntil) continue;
-                var flk = 0.8 + 0.2 * Math.sin(now * 13 + ci2 * 2.1) + 0.08 * Math.sin(now * 29 + ci2 * 1.3);
-                fl2.scale.set(0.34 * flk, 0.44 * flk, 1);
-                fl2.material.opacity = 0.75 + 0.2 * Math.sin(now * 17 + ci2 * 3.0);
+            // celebration burst of colourful dots after the cake is done
+            if (elapsed >= T.burst && !burstDone) { burstDone = true; fireDotBurst(); launchFirework(); }
+            updateDotBurst(dt, elapsed);
+            // the one small flame above the "21": fades in at T.flame, flickers, brighter while wishing
+            var flameFade = clamp01((elapsed - T.flame) / 0.6);
+            if (flameLit && flameFade > 0) {
+              flame.visible = true;
+              if (nowMs < wishUntil) {
+                flame.scale.set(0.72, 1.0, 1);
+                flame.material.opacity = 0.95 * flameFade;
+                flameCore.material.opacity = 0.9 * flameFade;
+              } else {
+                var flk = 0.8 + 0.2 * Math.sin(now * 13) + 0.08 * Math.sin(now * 29);
+                flame.scale.set(0.5 * flk, 0.7 * flk, 1);
+                flame.material.opacity = (0.75 + 0.2 * Math.sin(now * 17)) * flameFade;
+                flameCore.material.opacity = (0.6 + 0.25 * Math.sin(now * 21)) * flameFade;
               }
+            } else if (!flameLit) {
+              flame.visible = false;
+              flameCore.material.opacity = 0;
             }
             // while wishing: golden sparkles keep rising from the cake top
             if (nowMs < wishUntil && nowMs - lastWishSpkAt > 120) {
@@ -1487,16 +1563,8 @@
               bigHeart.material.opacity = 0;
             }
             updateHeartRain(dt, nowMs);
-            // shake-the-cake: quick jitter + a burst of fast confetti while it lasts
-            if (nowMs < shakeUntil) {
-              var sk = (shakeUntil - nowMs) / 750;
-              group.position.x = Math.sin(nowMs * 0.085) * 0.07 * sk;
-              group.position.y = Math.cos(nowMs * 0.11) * 0.03 * sk;
-              cfBoost = 3.2;
-            } else {
-              group.position.x = 0; group.position.y = 0;
-              cfBoost = Math.max(1, cfBoost - dt * 5);
-            }
+            // confetti boost decays back to normal
+            cfBoost = Math.max(1, cfBoost - dt * 5);
 
             // star twinkle (two layers out of phase)
             starsA.material.opacity = 0.32 + 0.3 * (0.5 + 0.5 * Math.sin(now * 1.4));
@@ -2008,8 +2076,8 @@
         document.getElementById('musicClose').addEventListener('click', function () { musicOverlay.classList.remove('open'); });
         musicOverlay.addEventListener('click', function (e) { if (e.target === musicOverlay) musicOverlay.classList.remove('open'); });
 
-        /* ---- extra gesture effects: two-layer heartRain, coloured fireworks, cake shake, smoke, candles ---- */
-        var shakeUntil = 0, cfBoost = 1, heartRainUntil = 0, lastHeartAt = 0;
+        /* ---- extra gesture effects: two-layer heartRain, coloured fireworks, smoke, flame ---- */
+        var cfBoost = 1, heartRainUntil = 0, lastHeartAt = 0;
         function makeHeartTexture() {
           var c = document.createElement('canvas'); c.width = c.height = 128;
           var g = c.getContext('2d');
@@ -2099,7 +2167,7 @@
           }
           heartRain2Geo.attributes.position.needsUpdate = true;
         }
-        // big bursting love sprite for the 比心 gesture
+        // big bursting love sprite for the OK-heart gesture
         var bigHeart = new THREE.Sprite(new THREE.SpriteMaterial({
           map: makeHeartTexture(), color: 0xff5c9e, transparent: true, opacity: 0,
           depthWrite: false, blending: THREE.AdditiveBlending
@@ -2209,39 +2277,29 @@
           }
           smkGeo.attributes.position.needsUpdate = true;
         }
-        // candle wish / blow-out
-        var candlesLit = true, relightTimer = null, wishUntil = 0, lastWishSpkAt = 0;
+        // wish / blow out the flame above the "21"
+        var flameLit = true, relightTimer = null, wishUntil = 0, lastWishSpkAt = 0;
         function makeWish() {
           wishUntil = performance.now() + 2200;
-          candleFlames.forEach(function (f) { f.scale.set(0.55, 0.72, 1); });
           spawnSparkles(new THREE.Vector3(0, CAKE_TOP + 1.1, 0), 60, 1.4);
         }
-        function blowOutCandles() {
-          if (!candlesLit) return;
-          candlesLit = false;
-          candleFlames.forEach(function (f) { f.visible = false; });
-          candleTips.forEach(function (p) { spawnSmoke(p); });
+        function blowOutFlame() {
+          if (!flameLit) return;
+          flameLit = false;
+          flame.visible = false;
+          flameCore.material.opacity = 0;
+          spawnSmoke(FLAME_POS);
           launchFirework();
           setTimeout(launchFirework, 350);
-          fxTag('🎂 蜡烛吹灭啦 · 愿望一定会实现');
+          fxTag('🎂 小火苗吹灭啦 · 愿望一定会实现');
           if (relightTimer) clearTimeout(relightTimer);
           relightTimer = setTimeout(function () {
-            candlesLit = true;
-            candleFlames.forEach(function (f) { f.visible = true; });
-            fxTag('🎂 蜡烛又点亮啦');
-          }, 4500);
+            flameLit = true;
+            flame.visible = true;
+            fxTag('🎂 小火苗又点亮啦');
+          }, 4000);
         }
-        function shakeCake() {
-          shakeUntil = performance.now() + 750;
-          var arr = cfGeo.attributes.position.array;
-          for (var k = 0; k < 220; k++) {
-            var idx = Math.floor(Math.random() * CFN);
-            arr[idx * 3] = (Math.random() - 0.5) * 6;
-            arr[idx * 3 + 1] = 2.5 + Math.random() * 3.5;
-            arr[idx * 3 + 2] = (Math.random() - 0.5) * 3;
-          }
-          cfGeo.attributes.position.needsUpdate = true;
-        }
+
         /* gesture guide panel */
         var gestureOverlay = document.getElementById('gestureOverlay');
         document.getElementById('gestureListBtn').addEventListener('click', function () { gestureOverlay.classList.add('open'); });
@@ -2273,6 +2331,15 @@
         function classifyGesture(lm) {
           var f = fingerStates(lm);
           var extCount = (f.index ? 1 : 0) + (f.middle ? 1 : 0) + (f.ring ? 1 : 0) + (f.pinky ? 1 : 0);
+          // OK: thumb tip touches index tip AND middle + ring + pinky are extended.
+          // Distinct from scissors (two fingers up, no circle) and from open palm
+          // (thumb tip far from index tip). Threshold: tip distance < 0.045 (normalised image coords).
+          var tipD = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y);
+          if (tipD < 0.045 && f.middle && f.ring && f.pinky) return 'ok';
+          // index-up: only the index is extended and pointing up, thumb folded.
+          // Distinct from scissors (middle also up) and thumbs-up (thumb, not index).
+          // Threshold: index tip clearly above the wrist (y gap > 0.05).
+          if (f.index && !f.middle && !f.ring && !f.pinky && !f.thumb && lm[8].y < lm[5].y - 0.05 && lm[8].y < lm[0].y - 0.05) return 'indexup';
           if (f.thumb && lm[4].y < lm[3].y - 0.03 && extCount === 0) return 'thumbsup';
           if (f.index && f.middle && !f.ring && !f.pinky) return 'scissors';
           if (extCount >= 4) return 'open';
@@ -2281,12 +2348,13 @@
         }
         var GESTURE_NAMES = {
           open: '🖐️ 张开手掌', fist: '✊ 握拳',
-          scissors: '✌️ 剪刀手', thumbsup: '👍 点赞', two: '👐 双手开合'
+          scissors: '✌️ 剪刀手', thumbsup: '👍 点赞',
+          ok: '👌 OK手势', indexup: '☝️ 食指朝上'
         };
-        var prevPalm = null, prevTwoDist = 0;
         var lastFxAt = 0, tagOverrideText = '', tagOverrideUntil = 0;
-        var waveLastX = null, waveLastDir = 0, waveFlips = [];
-        var lastPrayAt = 0, prevScale = 0, prevScaleAt = 0;
+        var lastPrayAt = 0;
+        // OK / index-up hold + cooldown: pose must be held 250 ms, at most one trigger per 1500 ms
+        var okSince = 0, idxSince = 0, lastOkFx = 0, lastIdxFx = 0;
         function fxTag(txt) { tagOverrideText = txt; tagOverrideUntil = performance.now() + 1600; }
         function onHandResults(res) {
           if (!gestureOn) return;
@@ -2294,12 +2362,12 @@
           var now = performance.now();
           if (!hands.length) {
             setTag('✋ 手势识别中 · 把手放到镜头前');
-            lastGesture = ''; prevPalm = null; prevTwoDist = 0; waveLastX = null; prevScale = 0;
+            lastGesture = ''; okSince = 0; idxSince = 0;
             return;
           }
-          /* two hands in frame: palms together = make a wish; spread apart to zoom in, close together to zoom out */
+          /* two hands in frame: palms together = make a wish */
           if (hands.length >= 2) {
-            if (lastGesture !== 'two') { lastGesture = 'two'; gestureSince = now; }
+            if (lastGesture !== 'pray') { lastGesture = 'pray'; gestureSince = now; }
             var ha = hands[0][9], hb = hands[1][9];
             var dist = Math.hypot(ha.x - hb.x, ha.y - hb.y);
             var up0 = hands[0][12].y < hands[0][0].y - 0.05, up1 = hands[1][12].y < hands[1][0].y - 0.05;
@@ -2310,63 +2378,41 @@
                 fxTag('🙏 双手合十 · 许个愿吧');
               }
               setTag('🙏 双手合十 · 许个愿吧');
-              prevTwoDist = 0; prevPalm = null; prevScale = 0;
               lastInteract = elapsed;
               return;
             }
-            if (prevTwoDist > 0 && dist > 0.02) {
-              camTarget = Math.max(6.8, Math.min(16, camTarget * prevTwoDist / dist));
-            }
-            prevTwoDist = dist; prevPalm = null; prevScale = 0;
-            setTag('👐 双手开合 · 拉开放大 · 合拢缩小');
+            setTag('🙏 双手合十 · 把两只手掌合到一起许个愿');
             lastInteract = elapsed;
             return;
           }
-          prevTwoDist = 0;
           var lm = hands[0];
           var g = classifyGesture(lm);
-          var palm = lm[9]; // middle-finger knuckle ≈ palm centre
-          /* 比心: thumb tip touches index tip, middle + ring folded */
-          var fsH = fingerStates(lm);
-          var tipD = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y);
-          if (tipD < 0.05 && !fsH.middle && !fsH.ring && now - lastFxAt > 2500) {
-            lastFxAt = now;
-            burstHeart();
-            fxTag('🫰 比心 · 爱心从蛋糕顶上炸开啦');
-            setTag('🫰 比心 · 爱心从蛋糕顶上炸开啦');
+          /* OK: hold 250 ms, then a big heart bursts from the cake top + heart rain */
+          if (g === 'ok') {
+            if (!okSince) okSince = now;
+            else if (now - okSince >= 250 && now - lastOkFx > 1500) {
+              lastOkFx = now; okSince = 0;
+              burstHeart();
+              fxTag('👌 OK手势 · 爱心从蛋糕顶上炸开啦');
+            }
+            setTag('👌 OK手势 · 爱心爆发');
+            lastGesture = 'ok'; gestureSince = now;
             return;
           }
-          /* palm push (blow out the candles): open palm growing fast = moving toward the camera */
-          var handScale = Math.hypot(lm[9].x - lm[0].x, lm[9].y - lm[0].y);
-          if (g === 'open') {
-            if (prevScale > 0 && now - prevScaleAt < 500 && handScale > prevScale * 1.25) {
-              blowOutCandles();
-              prevScale = 0;
-            } else if (now - prevScaleAt > 120) {
-              prevScale = handScale; prevScaleAt = now;
+          okSince = 0;
+          /* index-up: hold 250 ms, then blow out the flame above the "21" */
+          if (g === 'indexup') {
+            if (!idxSince) idxSince = now;
+            else if (now - idxSince >= 250 && now - lastIdxFx > 1500) {
+              lastIdxFx = now; idxSince = 0;
+              blowOutFlame();
+              fxTag('☝️ 食指朝上 · 小火苗吹灭啦');
             }
-          } else {
-            prevScale = 0;
+            setTag('☝️ 食指朝上 · 吹灭小火苗');
+            lastGesture = 'indexup'; gestureSince = now;
+            return;
           }
-          /* wave: quick left-right direction flips of the palm */
-          if (prevPalm) {
-            if (waveLastX !== null) {
-              var wdx = palm.x - waveLastX;
-              if (Math.abs(wdx) > 0.012) {
-                var dir = wdx > 0 ? 1 : -1;
-                if (waveLastDir !== 0 && dir !== waveLastDir) waveFlips.push(now);
-                waveLastDir = dir;
-              }
-            }
-            waveLastX = palm.x;
-          }
-          prevPalm = palm;
-          waveFlips = waveFlips.filter(function (t) { return now - t < 1100; });
-          if (waveFlips.length >= 3 && now - lastFxAt > 1600) {
-            waveFlips = []; lastFxAt = now;
-            shakeCake();
-            fxTag('👋 挥手摇一摇 · 彩带飘落啦');
-          }
+          idxSince = 0;
           if (g !== lastGesture) { lastGesture = g; gestureSince = now; }
           if (now < tagOverrideUntil) setTag(tagOverrideText);
           else if (g && GESTURE_NAMES[g]) setTag(GESTURE_NAMES[g]);
@@ -2418,6 +2464,20 @@
           });
         });
 
+
+        window.__probe = {
+          get elapsed() { return elapsed; },
+          get T() { return T; },
+          get N() { return N; },
+          get flameLit() { return flameLit; },
+          get nebulaMix() { return nebulaMix; },
+          get lastGesture() { return lastGesture; },
+          get gestureOn() { return gestureOn; },
+          classifyGesture: classifyGesture,
+          fingerStates: fingerStates,
+          blowOutFlame: blowOutFlame,
+          burstHeart: burstHeart
+        };
         requestAnimationFrame(frame);
       })();
     </script>
