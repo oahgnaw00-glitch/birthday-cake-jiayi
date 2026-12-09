@@ -526,14 +526,13 @@
         <h2 class="mc-title">✋ 手势大全</h2>
         <div class="gesture-list">
           <div class="g-row"><span class="g-ico">🖐️</span><span class="g-name">张开手掌</span><span class="g-desc">生日蛋糕散成星云</span></div>
-          <div class="g-row"><span class="g-ico">✊</span><span class="g-name">握拳</span><span class="g-desc">星云聚回生日蛋糕</span></div>
+          <div class="g-row"><span class="g-ico">✊</span><span class="g-name">握拳</span><span class="g-desc">星云聚回生日蛋糕；如果有照片正在放大看，照片放回蛋糕上</span></div>
           <div class="g-row"><span class="g-ico">✌️</span><span class="g-name">剪刀手</span><span class="g-desc">放一场更绚烂的烟花</span></div>
           <div class="g-row"><span class="g-ico">👍</span><span class="g-name">点赞</span><span class="g-desc">下一场更绚烂的爱心雨</span></div>
           <div class="g-row"><span class="g-ico">🙏</span><span class="g-name">双手合十</span><span class="g-desc">许个愿，小火苗变亮、金色星光从蛋糕上升起来</span></div>
           <div class="g-row"><span class="g-ico">👌</span><span class="g-name">OK手势</span><span class="g-desc">拇指食指圈成 OK，蛋糕顶上炸开大爱心，再下一场爱心雨</span></div>
           <div class="g-row"><span class="g-ico">☝️</span><span class="g-name">食指朝上</span><span class="g-desc">只伸食指朝上，吹灭数字上的小火苗，烟花绽放，几秒后重新点亮</span></div>
           <div class="g-row"><span class="g-ico">🤘</span><span class="g-name">摇滚手势随机抓照片</span><span class="g-desc">食指小指伸直、中间两指弯曲，随机抓一张照片放大看</span></div>
-          <div class="g-row"><span class="g-ico">🤙</span><span class="g-name">🤙 手势放回照片</span><span class="g-desc">拇指小指伸直、另三指弯曲，把放大的照片放回蛋糕上</span></div>
         </div>
         <p class="music-note">先点下面的「✋ 手势控制」打开摄像头，再对着镜头做手势就行；识别不到也没关系，下面的按钮都还能用。</p>
         <button class="card-close" id="gestureClose" type="button">知道啦</button>
@@ -1727,12 +1726,16 @@
           camera.updateProjectionMatrix();
           // auto-fit the WHOLE cake: true span plate (-3.45) .. flame top (2.64) = 6.09
           // around centre y -0.4; plate rim radius 3.43 -> width 6.86. The camera looks
-          // at the cake centre, so the fit is symmetric around it; +0.5 is tilt safety
+          // at the cake centre, so the fit is symmetric around it; +0.6 is tilt safety
+          // v4.1: pulled back ~12.5% (1.12->1.26, 1.08->1.21, +0.5->+0.6) — v4 still
+          // cropped the cake on the real phone (Safari chrome eats visible height
+          // and the fit had no slack); now the cake sits with clear margin on all
+          // sides at 390x844 and 390x760.
           // (the camera sits 1.1 above the look-at point, so the top ray is shallower).
           var halfTan = Math.tan(27.5 * Math.PI / 180);
-          var needH = (6.09 / 2 * 1.12) / halfTan;
-          var needW = (6.86 / 2 * 1.08) / (halfTan * camera.aspect);
-          camTarget = Math.max(6.8, Math.min(16, Math.max(needH, needW) + 0.5));
+          var needH = (6.09 / 2 * 1.26) / halfTan;
+          var needW = (6.86 / 2 * 1.21) / (halfTan * camera.aspect);
+          camTarget = Math.max(6.8, Math.min(16, Math.max(needH, needW) + 0.6));
         }
         window.addEventListener('resize', resize);
         window.addEventListener('orientationchange', function () { setTimeout(resize, 120); setTimeout(resize, 600); });
@@ -1887,7 +1890,7 @@
           var entry = photos[Math.floor(Math.random() * photos.length)];
           openLightbox(entry.dataUrl, entry);
         }
-        // shaka gesture: close the enlarged photo and put it back on the cake.
+        // fist gesture: close the enlarged photo and put it back on the cake.
         // The photo was never removed from the cake — the lightbox is only an
         // overlay — so closing it is the whole effect. Returns true only when
         // a photo was actually enlarged; otherwise does nothing.
@@ -2674,14 +2677,11 @@
           return {
             thumb: d(4, 0) > d(3, 0) * 1.12,
             index: ext(8, 6), middle: ext(12, 10), ring: ext(16, 14), pinky: ext(20, 18),
-            // STRICT pinky states, only for the shaka 🤙 / thumbs-up 👍 pair —
-            // their ONLY difference is the pinky, so the pinky call must be strict:
-            // strict-extended = tip clearly ABOVE the PIP (> 0.04) AND clearly
-            // farther from the wrist than the PIP (> 1.35x); strict-curled = tip
-            // BELOW the PIP AND not farther from the wrist than the PIP (< 1.05x).
-            // A half-raised pinky satisfies NEITHER -> dead zone: neither gesture
-            // fires. Better to miss than to misfire.
-            pinkyStrictExt: lm[20].y < lm[18].y - 0.04 && d(20, 0) > d(18, 0) * 1.35,
+            // STRICT pinky state, the thumbs-up guard: the pinky must be CLEARLY
+            // curled (tip BELOW the PIP AND not farther from the wrist than the
+            // PIP < 1.05x) for a thumbs-up to fire. A half-raised pinky satisfies
+            // neither extended nor curled -> dead zone: thumbs-up does not fire.
+            // Better to miss than to misfire.
             pinkyStrictCurl: lm[20].y > lm[18].y && d(20, 0) < d(18, 0) * 1.05
           };
         }
@@ -2702,13 +2702,6 @@
           var midPipD = Math.hypot(lm[4].x - lm[10].x, lm[4].y - lm[10].y);
           var idxPinkyD = Math.hypot(lm[8].x - lm[20].x, lm[8].y - lm[20].y);
           if (f.index && f.pinky && !f.middle && !f.ring && midPipD < 0.06 && idxPinkyD > 0.12) return 'rock';
-          // shaka 🤙: thumb + pinky extended, index + middle + ring curled, thumb
-          // tip far from index tip (no circle). Strict pinky (see fingerStates)
-          // is what keeps it apart from thumbs-up (pinky curled); index curled
-          // keeps it apart from rock (index up, thumb pressed on middle), OK
-          // (thumb-index circle), index-up (index up), open palm and scissors
-          // (index/middle up).
-          if (f.thumb && f.pinkyStrictExt && !f.index && !f.middle && !f.ring && tipD > 0.12) return 'shaka';
           // index-up: only the index is extended and pointing up, thumb folded.
           // Distinct from scissors (middle also up) and thumbs-up (thumb, not index).
           // Threshold: index tip clearly above the wrist (y gap > 0.05).
@@ -2726,12 +2719,12 @@
           open: '🖐️ 张开手掌', fist: '✊ 握拳',
           scissors: '✌️ 剪刀手', thumbsup: '👍 点赞',
           ok: '👌 OK手势', indexup: '☝️ 食指朝上',
-          rock: '🤘 摇滚手势', shaka: '🤙 手势放回照片'
+          rock: '🤘 摇滚手势'
         };
         var lastFxAt = 0, tagOverrideText = '', tagOverrideUntil = 0;
         var lastPrayAt = 0;
         // OK / index-up hold + cooldown: pose must be held 250 ms, at most one trigger per 1500 ms
-        var okSince = 0, idxSince = 0, rockSince = 0, shakaSince = 0, lastOkFx = 0, lastIdxFx = 0, lastRockFx = 0, lastShakaFx = 0;
+        var okSince = 0, idxSince = 0, rockSince = 0, lastOkFx = 0, lastIdxFx = 0, lastRockFx = 0;
         function fxTag(txt) { tagOverrideText = txt; tagOverrideUntil = performance.now() + 1600; }
         function onHandResults(res) {
           if (!gestureOn) return;
@@ -2739,7 +2732,7 @@
           var now = performance.now();
           if (!hands.length) {
             setTag('✋ 手势识别中 · 把手放到镜头前');
-            lastGesture = ''; okSince = 0; idxSince = 0; rockSince = 0; shakaSince = 0;
+            lastGesture = ''; okSince = 0; idxSince = 0; rockSince = 0;
             return;
           }
           /* two hands in frame: palms together = make a wish */
@@ -2803,26 +2796,20 @@
             return;
           }
           rockSince = 0;
-          /* shaka 🤙: hold 250 ms, then put the enlarged photo back on the cake.
-             If no photo is enlarged, do nothing at all. */
-          if (g === 'shaka') {
-            if (!shakaSince) shakaSince = now;
-            else if (now - shakaSince >= 250 && now - lastShakaFx > 1500) {
-              lastShakaFx = now; shakaSince = 0;
-              if (returnPhoto()) fxTag('🤙 手势放回照片 · 照片回蛋糕上啦');
-            }
-            setTag('🤙 手势放回照片');
-            lastGesture = 'shaka'; gestureSince = now;
-            return;
-          }
-          shakaSince = 0;
           if (g !== lastGesture) { lastGesture = g; gestureSince = now; }
           if (now < tagOverrideUntil) setTag(tagOverrideText);
           else if (g && GESTURE_NAMES[g]) setTag(GESTURE_NAMES[g]);
           else setTag('✋ 手势识别中…');
           if (now - gestureSince < 280) return;
           if (g === 'open' && nebulaTarget < 0.5) setNebula(true);
-          else if (g === 'fist' && nebulaTarget > 0.5) setNebula(false);
+          else if (g === 'fist') {
+            // v4.1: fist now does two things. (1) gather the scattered cake back.
+            // (2) if a photo is enlarged (grabbed by rock or tapped), put it back
+            // on the cake. returnPhoto() is idempotent — it only acts when the
+            // lightbox is actually open — so holding a fist is safe.
+            if (returnPhoto()) fxTag('✊ 握拳 · 照片回蛋糕上啦');
+            if (nebulaTarget > 0.5) setNebula(false);
+          }
           else if (g === 'scissors' && now - lastFxAt > 1400) { lastFxAt = now; launchFirework(); fxTag('✌️ 剪刀手 · 烟花绽放'); }
           else if (g === 'thumbsup' && now - lastHeartAt > 5000) { lastHeartAt = now; startHeartRain(); fxTag('👍 点赞 · 爱心雨来了'); }
         }
@@ -2894,7 +2881,12 @@
             var v = new THREE.Vector3(x, y, z).project(camera);
             var r = container.getBoundingClientRect();
             return { x: (v.x * 0.5 + 0.5) * r.width, y: (-v.y * 0.5 + 0.5) * r.height, behind: v.z > 1 };
-          }
+          },
+          // v4.1 test hook: drive the real gesture handler with synthetic landmarks
+          // (the page script is an IIFE, so onHandResults is not on window).
+          driveGesture: function (lm) { gestureOn = true; onHandResults({ multiHandLandmarks: [lm] }); },
+          get nebulaTarget() { return nebulaTarget; },
+          get tagOverrideText() { return tagOverrideText; }
         };
         requestAnimationFrame(frame);
       })();
