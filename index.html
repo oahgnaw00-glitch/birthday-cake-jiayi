@@ -2131,7 +2131,22 @@
         pauseBtn.addEventListener('click', togglePause);
         stopBtn.addEventListener('click', function () { stopAll(); nowPlayingEl.textContent = ''; refreshMusicUI(); });
         audioEl.addEventListener('ended', function () {
-          if (cur.kind === 'remote') { cur = { kind: null, id: null, label: '', state: 'idle' }; refreshMusicUI(); }
+          if (cur.kind === 'remote') {
+            var wasAuto = (cur.id === 'kw:' + AUTO_SONG.rid);
+            cur = { kind: null, id: null, label: '', state: 'idle' };
+            refreshMusicUI();
+            if (wasAuto) {
+              /* v4.3: the auto song finished. Reset the auto-music state machine
+                 (it used to stay 'playing' here, so startAutoMusic() early-returned
+                 and the toggle could never restart the song without a refresh).
+                 state 'idle' + blocked lets the next tap/toggle re-resolve a fresh
+                 signed URL and play from the beginning; the hint shows again. */
+              autoMusic.state = 'idle';
+              autoMusic.blocked = true;
+              autoMusic.off = false;
+              refreshAutoMusicUI();
+            }
+          }
         });
         audioEl.addEventListener('error', function () {
           if (cur.kind === 'remote' && audioEl.getAttribute('src')) {
